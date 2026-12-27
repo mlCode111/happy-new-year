@@ -140,37 +140,47 @@ el('draw').onclick=()=>mode(true)
 el('cancel').onclick=()=>mode(false)
 el('clear').onclick=()=>mode(true)
 // Normalized pen strokes. Keep disconnected details separate for encode().
+// Each miniature is drawn on a 100-unit square. Q marks a quadratic bend.
+const wishPrints=[
+ ['Whale of stars','4 52 Q 12 22 50 39 Q 73 53 78 36 Q 69 29 70 18 Q 83 19 85 29 Q 90 19 99 21 Q 98 35 87 39 Q 80 78 41 78 Q 10 78 4 52','6 56 Q 19 63 27 55','37 63 Q 50 88 62 67','22 31 Q 19 14 7 20','26 30 Q 30 9 43 14','52 13 56 4 60 13 69 17 60 21 56 30 52 21 43 17 52 13'],
+ ['Moon cradle','63 3 Q -10 26 25 79 Q 60 120 96 57 Q 57 85 40 47 Q 32 20 63 3','67 18 71 32 84 36 71 40 67 54 63 40 50 36 63 32 67 18'],
+ ['Paper crane','2 41 22 25 40 53 34 4 64 48 99 29 60 72 45 92 42 70 20 35 2 41','40 53 60 72 34 4','42 70 40 53'],
+ ['A heart takes flight','50 86 Q -3 48 30 33 Q 42 28 50 42 Q 58 28 70 33 Q 103 48 50 86','24 39 1 16 Q 2 55 29 68','76 39 99 16 Q 98 55 71 68','6 42 20 50','94 42 80 50'],
+ ['Midnight jellyfish','7 46 Q 14 4 52 4 Q 91 4 93 46','7 46 Q 21 60 35 46 Q 50 60 65 46 Q 80 60 93 46','24 53 Q 5 66 25 84','43 53 Q 62 69 36 96','61 53 Q 43 69 68 88','80 53 Q 94 63 79 76'],
+ ['A door in the sky','20 96 20 31 Q 20 -8 55 5 Q 80 10 80 31 80 71 55 71 55 87 20 96 20 31 55 19 55 71','80 71 94 71 94 83 81 83 81 95 64 95','43 55 46 55'],
+ ['Fox of the north','7 5 40 29 60 29 93 5 86 50 98 60 50 94 2 60 14 50 7 5','14 50 Q 39 50 50 87 Q 61 50 86 50','26 42 36 46','74 42 64 46'],
+ ['Message in a bottle','52 21 65 8 90 33 77 46 71 40 62 49 Q 70 59 59 70 33 96 Q 20 98 4 71 38 37 Q 46 29 53 39 61 30 52 21','23 65 45 43 59 57 37 79 23 65 44 64 45 43'],
+ ['The sky gardener','51 97 Q 42 64 54 34','47 76 Q 15 84 7 48 Q 40 44 47 76','49 61 Q 64 35 94 42 Q 83 69 49 61','54 34 34 22 48 20 54 3 60 20 75 22 54 34'],
+ ['Saturn’s swing','25 26 Q 25 -6 50 3 Q 75 3 75 26 Q 75 49 50 49 Q 25 49 25 26','25 22 Q -28 48 50 34 Q 128 14 75 17','35 46 35 90 65 90 65 46','27 90 73 90'],
+ ['The listening sea','2 83 Q 50 87 41 54 Q 33 32 19 55 Q 23 3 69 23 Q 93 37 98 83 2 83','55 41 Q 76 61 48 83','72 39 Q 87 59 76 82','13 28 21 16 32 13'],
+ ['A pocket of time','13 5 87 5 Q 86 35 58 50 Q 86 65 87 95 13 95 Q 14 65 42 50 Q 14 35 13 5','20 26 80 26','21 93 50 71 79 93','50 48 50 57','50 63 50 65'],
+ ['The flying house','28 66 50 46 72 66 66 66 66 94 34 94 34 66 28 66','42 52 Q -11 13 23 6 Q 47 1 42 52','58 52 Q 111 13 77 6 Q 53 1 58 52','50 46 Q 23 -9 57 2 Q 74 8 50 46','46 94 46 78 55 78 55 94'],
+ ['A cup of galaxies','9 52 78 52 Q 77 94 44 94 Q 10 94 9 52','78 58 Q 111 48 87 75 71 78','39 42 Q 3 17 43 6 Q 81 -2 72 23 Q 63 42 44 30 Q 36 18 53 17'],
+ ['Cosmic snail','3 81 Q 22 75 12 51 Q 10 6 50 13 Q 82 19 75 62 89 44 Q 105 50 93 69 Q 88 84 68 85 3 81','75 62 Q 40 89 29 55 Q 21 27 48 30 Q 69 36 53 53 43 51','84 49 80 28','93 46 99 26'],
+ ['Lantern fish','4 58 Q 39 16 72 51 96 31 96 82 72 64 Q 32 97 4 58','27 40 Q 44 57 27 75','14 46 Q 13 2 54 16 54 24','47 30 54 23 61 30 54 37 47 30'],
+ ['The last train home','9 73 9 28 42 28 42 48 65 48 60 23 82 23 77 48 90 48 90 73 9 73','19 73 Q 19 99 39 91 Q 46 86 45 73','56 73 Q 56 99 76 91 Q 83 86 82 73','69 14 Q 51 2 35 14 19 8'],
+ ['Key to tomorrow','43 57 Q 9 66 6 36 Q 0 9 30 5 Q 64 3 58 42 96 80 80 96 68 84 75 77 65 67 58 74 43 57','19 30 31 17 44 30 31 43 19 30'],
+ ['Library of dreams','50 93 Q 26 74 3 81 3 34 Q 30 30 50 50 Q 70 30 97 34 97 81 Q 74 74 50 93 50 50','31 26 22 8 42 20','58 24 68 3 79 9 58 24'],
+ ['Two paths, one sunrise','1 54 99 54','19 54 Q 19 -7 72 27 Q 82 36 81 54','50 12 50 1','14 25 5 16','86 25 95 16','50 54 Q 78 64 41 73 Q 16 81 5 97','50 54 Q 97 66 67 79 Q 53 87 80 97']
+]
 function surpriseShapes(){
- const curve=(fn,count=120)=>Array.from({length:count+1},(_,i)=>fn(tau*i/count))
- const ring=(x,y,r)=>curve(a=>[x+r*cos(a),y+r*sin(a)],48)
- const star=(x,y,r,n=5)=>Array.from({length:2*n+1},(_,i)=>{
-  const a=i*pi/n-pi/2,s=i%2?r*.44:r
-  return [x+s*cos(a),y+s*sin(a)]
- })
- const mirror=line=>line.map(([x,y])=>[-x,y])
- const wing=[[0,-.18],[.34,-.58],[.8,-.81],[1,-.74],[.98,-.38],[.81,-.09],[.48,.04],[.77,.18],[.8,.5],[.59,.78],[.33,.69],[0,.22]]
- const snow=[]
- for(let i=0;i<6;i++){
-  const a=i*pi/3
-  const point=(r,d)=>[r*sin(a)+d*cos(a),-r*cos(a)+d*sin(a)]
-  snow.push([[0,0],point(1,0)],[point(.8,-.22),point(.56,0),point(.8,.22)])
- }
- return [
-  [curve(a=>[sin(a)**3,(-13*cos(a)+5*cos(2*a)+2*cos(3*a)+cos(4*a))/16])],
-  [star(0,0,1)],
-  [curve(a=>[sin(a),.6*sin(2*a)])],
-  [wing,mirror(wing),[[0,.44],[0,-.45]],[[.19,-.68],[0,-.42],[-.19,-.68]]],
-  snow,
-  [ring(0,0,.62),curve(a=>[cos(a),.21*sin(a)-.37*cos(a)])],
-  [curve(a=>[(.08+.14*a)*cos(2.6*a),(.08+.14*a)*sin(2.6*a)])],
-  [star(.47,-.32,.52),[[-.06,-.36],[-1,.12]],[[-.04,-.1],[-.91,.5]],[[.14,.08],[-.65,.83]]],
-  [ring(0,0,1),ring(-.36,-.22,.08),ring(.36,-.22,.08),curve(a=>[.56*cos(a/2),.16+.4*sin(a/2)],40)],
-  [[[0,-.93],[.68,-.19],[0,.64],[-.68,-.19],[0,-.93],[0,.64]], [[-.68,-.19],[.68,-.19]],curve(a=>[.18*sin(a),.64+.1*a],32)],
-  [curve(a=>[.63-(a<pi?1.43:.73)*Math.abs(sin(a)),cos(a)]),star(.57,-.14,.29,4)],
-  [curve(a=>{const r=.71+.28*cos(4*a);return [r*cos(a+.78),r*sin(a+.78)]}),[[0,.47],[.09,.89],[.3,1.1]]],
-  [curve(a=>[cos(a)*.8,sin(a)]),[[-.18,.98],[.18,.98],[.26,1.36],[-.26,1.36],[-.18,.98]],curve(a=>[.35*cos(a),sin(a)])],
-  ...Array.from({length:6},(_,i)=>[curve(a=>{const r=.71+.28*cos((3+i)*a);return [r*cos(a),r*sin(a)]},180)])
- ]
+ return wishPrints.map(([, ...paths])=>paths.map(path=>{
+  const tokens=path.split(' ')
+  let i=0
+  const point=()=>[+tokens[i++],+tokens[i++]]
+  const line=[point()]
+  while(i<tokens.length){
+   if(tokens[i]==='Q'){
+    i++
+    const start=line.at(-1),control=point(),end=point()
+    for(let j=1;j<=16;j++){
+     const t=j/16,u=1-t
+     line.push(start.map((v,k)=>u*u*v+2*t*u*control[k]+t*t*end[k]))
+    }
+   }else line.push(point())
+  }
+  return line
+ }))
 }
 let surpriseDeck=[],previousSurprise=-1
 function nextSurprise(cx,cy){
@@ -208,7 +218,7 @@ function browseShape(step){
  shapeIndex=(shapeIndex+step+shapes.length)%shapes.length
  strokes=placeShape(shapes[shapeIndex],w*.5,h*.4)
  shapeControls.hidden=false
- el('hint').textContent='Shape '+(shapeIndex+1)+' of '+shapes.length
+ el('hint').textContent=wishPrints[shapeIndex][0]+' · '+(shapeIndex+1)+'/'+shapes.length
  el('launch').disabled=false
 }
 Array.from(shapeControls.children).forEach((button,i)=>{
