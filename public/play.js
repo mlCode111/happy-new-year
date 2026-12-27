@@ -138,12 +138,56 @@ function mode(on){
 el('draw').onclick=()=>mode(true)
 el('cancel').onclick=()=>mode(false)
 el('clear').onclick=()=>mode(true)
+// Normalized pen strokes. Keep disconnected details separate for encode().
+function surpriseShapes(){
+ const curve=(fn,count=120)=>Array.from({length:count+1},(_,i)=>fn(tau*i/count))
+ const ring=(x,y,r)=>curve(a=>[x+r*cos(a),y+r*sin(a)],48)
+ const star=(x,y,r,n=5)=>Array.from({length:2*n+1},(_,i)=>{
+  const a=i*pi/n-pi/2,s=i%2?r*.44:r
+  return [x+s*cos(a),y+s*sin(a)]
+ })
+ const mirror=line=>line.map(([x,y])=>[-x,y])
+ const wing=[[0,-.18],[.34,-.58],[.8,-.81],[1,-.74],[.98,-.38],[.81,-.09],[.48,.04],[.77,.18],[.8,.5],[.59,.78],[.33,.69],[0,.22]]
+ const snow=[]
+ for(let i=0;i<6;i++){
+  const a=i*pi/3
+  const point=(r,d)=>[r*sin(a)+d*cos(a),-r*cos(a)+d*sin(a)]
+  snow.push([[0,0],point(1,0)],[point(.8,-.22),point(.56,0),point(.8,.22)])
+ }
+ return [
+  [curve(a=>[sin(a)**3,(-13*cos(a)+5*cos(2*a)+2*cos(3*a)+cos(4*a))/16])],
+  [star(0,0,1)],
+  [curve(a=>[sin(a),.6*sin(2*a)])],
+  [wing,mirror(wing),[[0,.44],[0,-.45]],[[.19,-.68],[0,-.42],[-.19,-.68]]],
+  snow,
+  [ring(0,0,.62),curve(a=>[cos(a),.21*sin(a)-.37*cos(a)])],
+  [curve(a=>[(.08+.14*a)*cos(2.6*a),(.08+.14*a)*sin(2.6*a)])],
+  [star(.47,-.32,.52),[[-.06,-.36],[-1,.12]],[[-.04,-.1],[-.91,.5]],[[.14,.08],[-.65,.83]]],
+  [ring(0,0,1),ring(-.36,-.22,.08),ring(.36,-.22,.08),curve(a=>[.56*cos(a/2),.16+.4*sin(a/2)],40)],
+  [[[0,-.93],[.68,-.19],[0,.64],[-.68,-.19],[0,-.93],[0,.64]], [[-.68,-.19],[.68,-.19]],curve(a=>[.18*sin(a),.64+.1*a],32)],
+  [curve(a=>[.63-(a<pi?1.43:.73)*Math.abs(sin(a)),cos(a)]),star(.57,-.14,.29,4)],
+  [curve(a=>{const r=.71+.28*cos(4*a);return [r*cos(a+.78),r*sin(a+.78)]}),[[0,.47],[.09,.89],[.3,1.1]]],
+  [curve(a=>[cos(a)*.8,sin(a)]),[[-.18,.98],[.18,.98],[.26,1.36],[-.26,1.36],[-.18,.98]],curve(a=>[.35*cos(a),sin(a)])],
+  ...Array.from({length:6},(_,i)=>[curve(a=>{const r=.71+.28*cos((3+i)*a);return [r*cos(a),r*sin(a)]},180)])
+ ]
+}
+let surpriseDeck=[],previousSurprise=-1
 el('surprise').onclick=()=>{
- const n=3+Math.floor(Math.random()*6)
- strokes=[Array.from({length:181},(_,i)=>{
-  const a=i*tau/180,r=unit*(.21+.083*cos(n*a))
-  return [w*.5+r*cos(a),h*.37+r*sin(a)]
- })]
+ const shapes=surpriseShapes()
+ if(!surpriseDeck.length){
+  surpriseDeck=shapes.map((_,i)=>i)
+  for(let i=surpriseDeck.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1))
+   const tmp=surpriseDeck[i];surpriseDeck[i]=surpriseDeck[j];surpriseDeck[j]=tmp
+  }
+  if(surpriseDeck.at(-1)===previousSurprise)surpriseDeck.reverse()
+ }
+ previousSurprise=surpriseDeck.pop()
+ const lines=shapes[previousSurprise],points=lines.flat()
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
+ const scale=unit*.56/Math.max(right-left,bottom-top)
+ strokes=lines.map(line=>line.map(([x,y])=>[w*.5+(x-(left+right)/2)*scale,h*.4+(y-(top+bottom)/2)*scale]))
  el('launch').disabled=false
 }
 el('launch').onclick=()=>{
