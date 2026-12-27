@@ -340,12 +340,13 @@ function heart(t){
 function skyLevel(now){
  let fresh=0,previous=0
  for(const e of events){
-  const contribution=reduce?1:smooth((now-e.birth-(e.past?0:.76))/4.6)
+  const contribution=reduce?1:smooth((now-e.birth-(e.past?0:.65))/(e.past?4.6:1.85))
   if(e.past)previous+=contribution
   else fresh+=contribution
  }
  const count=fresh+4*previous/(26+previous)
- return .82*(-Math.expm1(-count/12))+.18*count/(count+27)
+ // Reveal the rooftops with the first burst, then light the town through midnight.
+ return .36*smooth(Math.min(1,count))+.64*(-Math.expm1(-count/5.5))
 }
 let previousFrame=0
 function paint(now){
@@ -354,7 +355,7 @@ function paint(now){
  previousFrame=now
  const target=skyLevel(now)
  // A flurry of taps should unfold as a slow dawn, even on slow screens.
- progress=reduce?target:progress+Math.min(.082*dt,(target-progress)*(1-Math.exp(-dt*2)))
+ progress=reduce?target:progress+Math.min(.245*dt,(target-progress)*(1-Math.exp(-dt*2)))
  focus=reduce?Number(!solo):focus+((solo?0:1)-focus)*(1-Math.exp(-dt*1.85))
  // Once a painting covers the sky, spend the frame on its animation.
  if(story&&(reduce||now-story.birth>=.64)){tinyStory(now);return}
@@ -380,7 +381,7 @@ function paint(now){
  if(story){tinyStory(now);return}
  if(departing){if(now-departing.exit<.35)tinyStory(now,departing);else departing=null}
  if(drawing){
-  ctx.fillStyle='#020718ae';ctx.fillRect(0,0,w,h)
+  ctx.fillStyle=wash(0,h*.4,0,h*.74,'#02071888','#02071840','#0207180c');ctx.fillRect(0,0,w,h)
   for(const line of strokes)sketch(line)
  }
  if(press)sketch(press.line)
