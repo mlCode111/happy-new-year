@@ -39,7 +39,8 @@ function layer(width,height){
 function build(){
  const image=portraits[Number(innerWidth/innerHeight>1.06)]
  if(!image.src)image.src=(image===portraits[0]?'vertical':'horizontal')+'.png'
- if(!image.naturalWidth){image.onload=build;return}
+ // A mobile resize can arrive after the PNG header but before its pixels.
+ if(!image.complete||!image.naturalWidth){image.onload=build;return}
  w=innerWidth;h=innerHeight;unit=Math.min(w,h)
  d=Math.min(devicePixelRatio||1,2,2000/Math.max(w,h))
  canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d)
@@ -87,7 +88,9 @@ function build(){
   let grain=0
   for(const [a,b,p,weight] of waves)grain+=weight*sin(x*a+y*b+p)
   const dist=Math.hypot(X-rooftop[0],(Y-rooftop[1])*.82)/unit
-  const base=.018+.052*Math.max(0,1-dist)+.9*Math.exp(-dist*dist/.041)
+  // Keep the lower city visible in moonlight even before the first wish.
+  const town=smooth((Y/h-.39)/.26)
+  const base=.025+.44*town+.51*Math.exp(-dist*dist/.06)
   const pigment=field.data[k*4]/255
   background[3*k]=base
   background[3*k+1]=grain+pigment*.21+.15-.48*y/n
@@ -99,7 +102,7 @@ function build(){
    const q=.59*Math.max(Math.abs(X-a)/(W*halfWidth),Math.abs(Y-b)/(H*halfHeight))
    if(q<1)home=j+1+.99*smooth((1-q)*3)
   }
-  if(home)background[3*k]*=1-.91*(home%1)
+  if(home)background[3*k]*=1-.61*(home%1)
   background[k*3+2]=home
  }
 }
