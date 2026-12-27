@@ -86,9 +86,9 @@ function pounce(t,look,age,chase,aim){
  // A single spark leads each bound and comes to rest at the rose.
  for(let j=18;j>=0;j--){
   const time=Math.max(0,age-j*.007),v=clamp(time/foxDuration)
-  const starX=chase?268-(reach+7)*sin(pi*clamp(v/.81))**2+(86+princeStep-foxStep)*smooth((v-.65)/.3):239+37*cos(v*pi)
-  const starY=chase?565-28*sin(tau*v)**2+68*smooth((v-.63)/.26):570-31*sin(pi*v)-54*smooth((v-.51)/.37)
-  const fade=smooth(v/.1)*(1-smooth((v-.76)/.18))
+  const starX=chase?268-(reach+7)*sin(pi*clamp(v/.81))**2+(44-foxStep)*smooth((v-.65)/.3):239+37*cos(v*pi)
+  const starY=chase?565-28*sin(tau*v)**2+64*smooth((v-.63)/.26):570-31*sin(pi*v)-54*smooth((v-.51)/.37)
+  const fade=smooth(v/.1)*(1-smooth((v-.94)/.06))
   if(!j)gleam(ctx,starX,starY,12,'#ffc344',fade)
   else pin(ctx,starX+sin(j)*3,starY+cos(j*3)*3,3,'#ffe899',fade*(1-j/19))
  }
