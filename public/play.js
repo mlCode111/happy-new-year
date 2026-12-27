@@ -172,7 +172,7 @@ function surpriseShapes(){
  ]
 }
 let surpriseDeck=[],previousSurprise=-1
-el('surprise').onclick=()=>{
+function nextSurprise(cx,cy){
  const shapes=surpriseShapes()
  if(!surpriseDeck.length){
   surpriseDeck=shapes.map((_,i)=>i)
@@ -187,7 +187,10 @@ el('surprise').onclick=()=>{
  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
  const scale=unit*.56/Math.max(right-left,bottom-top)
- strokes=lines.map(line=>line.map(([x,y])=>[w*.5+(x-(left+right)/2)*scale,h*.4+(y-(top+bottom)/2)*scale]))
+ return lines.map(line=>line.map(([x,y])=>[cx+(x-(left+right)/2)*scale,cy+(y-(top+bottom)/2)*scale]))
+}
+el('surprise').onclick=()=>{
+ strokes=nextSurprise(w*.5,h*.4)
  el('launch').disabled=false
 }
 el('launch').onclick=()=>{
@@ -211,7 +214,9 @@ function send(){
  if(drawing){
   strokes.push(line);el('launch').disabled=false
  }else{
-  if(clock()-time<.55&&line.every(([a,b])=>Math.hypot(a-line[0][0],b-line[0][1])<11)&&discover(...line[0]))return
+  const tap=clock()-time<.55&&line.every(([a,b])=>Math.hypot(a-line[0][0],b-line[0][1])<11)
+  if(tap&&discover(...line[0]))return
+  if(tap&&Math.random()<.30)return submit(x,y,.91,nextSurprise(x*w,y*h))
   submit(x,y,Math.min(1,.24+(clock()-time)*.65),[line])
  }
 }
