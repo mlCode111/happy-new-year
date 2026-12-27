@@ -164,8 +164,15 @@ function shootingStar(t){
  if(t<meteorStart)return
  if(!meteorFlight){
   meteorStart=t
-  meteorFlight={x:.61+.34*Math.random(),y:.09+.09*Math.random(),
-   dx:.32+.23*Math.random(),dy:.09+.09*Math.random(),duration:.8+.55*Math.random()}
+  const angle=Math.random()*tau
+  const distance=Math.min(unit*(.32+.23*Math.random()),.25*h/Math.abs(sin(angle)))
+  const vx=cos(angle)*distance/w,vy=sin(angle)*distance/h
+  // Choose a start that keeps both ends of the trail in the sky.
+  meteorFlight={
+   x:.05+Math.max(0,-vx)+Math.random()*(.9-Math.abs(vx)),
+   y:.09+Math.max(0,-vy)+Math.random()*(.27-Math.abs(vy)),
+   dx:vx,dy:vy,duration:.8+.55*Math.random()
+  }
  }
  const m=meteorFlight,u=(t-meteorStart)/m.duration
  if(u>=1){
@@ -174,7 +181,7 @@ function shootingStar(t){
   return
  }
  const fade=smooth(u/.15)*smooth((1-u)/.38)
- const dx=-m.dx*w,dy=m.dy*h
+ const dx=m.dx*w,dy=m.dy*h
  const x=m.x*w+dx*u,y=m.y*h+dy*u
  const tail=Math.min(u,.42)
  if(!tail)return
