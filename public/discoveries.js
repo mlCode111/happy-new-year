@@ -42,7 +42,11 @@ function playFox(t,look,aim){
  const bloom=clock()-roseAt
  if(bloom>=0&&bloom<10){
   const bud=reduce?1:smooth(bloom/.6)*(1-smooth((bloom-8)/2))
-  ctx.save();ctx.translate(354+princeStep,679);ctx.scale(bud,bud)
+  ctx.save();ctx.translate(312,678);ctx.scale(.84*bud,.84*bud)
+  oval(0,0,14,2,'#0f132280')
+  cut('M-10 -12 L10 -12 L7 0 H-7Z',wash(-10,0,10,0,'#873e32','#dc8150','#a34b34'),'#432432',1.3)
+  cut('M-12 -15 H12 V-10 H-12Z','#edaa69','#572a23',1.3)
+  ctx.translate(0,-14)
   stroke([[0,0],[-3,-19],[0,-35]],'#45613a',3.8)
   cut('M-2 -13 Q-18 -9 -16 -23 Q-4 -24 -2 -13 M-2 -20 Q2 -33 14 -29 Q13 -14 -2 -20','#709f56','#29492d')
   haze(ctx,0,-39,35,'#ffa858',.54)
