@@ -101,13 +101,11 @@ function foxHead(t,look,x,y,rotation,turn=1,skyward=false){
  ctx.restore()
 }
 function restingBody(){
- const fur=wash(255,648,292,646,'#c04b16','#ff971b','#ffb12c','#ad480e')
- cut('M286 643 Q294 647 293 671 Q300 671 299 677 H286 L281 650Z','#a33d13',outline,1.4)
- cut('M271 611 Q271 620 264 627 Q258 635 258 646 C245 651 246 673 262 676 Q274 679 285 675 L285 658 Q298 640 287 612Z',fur,outline,1.6)
- cut('M280 613 L290 610 Q296 628 294 641 L291 638 Q291 645 284 651 Q287 634 278 627 L282 628 L277 621Z',wash(284,620,291,647,'#fff1b4','#ffda78','#fff0c4'))
- cut('M274 638 Q280 657 278 676 L291 677 Q293 673 286 671 L284 647',wash(278,642,284,677,'#ff9b1d','#c25416','#522529'))
- hairline('M278 657 L278 676 L291 677 Q293 673 286 671 L285 651',outline,1.25)
- hairline('M256 648 Q269 642 274 655 Q277 663 270 670','#b74616',1.3)
+ const fur=wash(253,648,299,645,'#a93c17','#ef7215','#ffac2b','#ce5211')
+ cut('M272 609 Q271 621 265 629 L269 627 Q264 635 262 645 C245 658 250 676 270 677 Q282 679 292 675 Q307 665 293 646 Q294 636 290 627 L294 630 Q289 619 292 611Z',fur,outline,1.55)
+ cut('M269 616 Q282 623 292 614 L288 625 L285 622 L280 631 L277 625 L272 627Z','#ffb542')
+ hairline('M261 651 Q249 668 267 672 M292 650 Q302 663 289 671','#b54815',1.25)
+ hairline('M282 633 Q277 644 280 653','#ffc46299',1.6)
 }
 function seatedFox(t,look,landscape=wide,aim=1.08){
  ctx.save()
@@ -121,20 +119,21 @@ function prince(t,look,aim=1.13){
  ctx.save();ctx.translate(330+princeStep,581)
  const sage=wash(-14,43,16,40,'#899744','#cad269','#b3bf55','#819344')
  const skin='#f7c58a'
- // The far foot points into the light. The nearer leg carries the weight.
- cut('M3 94 Q15 89 22 96 L22 99 H2Z M-16 93 Q-4 92 5 97 L5 100 H-16Z','#2d2021',outline)
- cut('M-7 36 L12 34 Q11 59 17 94 Q12 98 3 96 L-4 61Z','#859545',outline,1.45)
- cut('M-11 36 L7 35 Q3 59 -2 96 Q-11 99 -19 95 Q-12 61 -11 36Z',sage,outline,1.5)
- cut('M-10 39 L5 38 L-5 54 L-2 43 L-10 45Z M-6 71 L-6 95 L-11 96Z','#71803477')
- cut('M9 19 L15 19 Q17 31 17 47 Q16 54 13 51 L8 26Z',skin,outline,1.15)
- cut('M-6 1 Q-14 5 -13 18 L-11 35 L12 35 Q16 30 13 27 L15 17 Q14 6 6 1Z',sage,outline,1.4)
- cut('M-11 33 Q0 36 13 32 L13 38 Q0 41 -11 38Z','#cb8525','#603416',1.15)
- cut('M9 34 L14 33 L14 37 L9 38Z','#fdcc55',outline,.8)
- cut('M-11 20 L-12 47 Q-14 53 -10 56 L-7 55 L-6 52 L-5 53 Q-3 49 -6 46 L-3 21Z',skin,outline,1.2)
- cut('M-5 5 Q-15 5 -16 23 L-3 26 L0 13 Q1 9 -5 5Z',wash(-15,19,0,15,'#91a248','#d3dd74'),outline,1.25)
- hairline('M-14 20 L-4 23 M11 11 L10 27','#778242',.95)
- circle(11,23,1.1,'#805932')
- cut('M-7 -14 L-6 3 L5 2 L6 -13Z',skin,outline,1.1)
+ // Relaxed shoulders and two heels seen from the neighboring roof.
+ cut('M-15 93 L-3 93 L-2 99 Q-9 102 -17 99Z M4 93 L16 93 L19 98 Q12 101 4 99Z','#352329',outline)
+ cut('M-12 36 L13 36 Q13 67 18 95 Q11 98 3 96 L0 56 L-2 96 Q-10 98 -18 95 Q-12 61 -12 36Z',sage,outline,1.45)
+ cut('M-12 39 L13 39 L12 45 Q1 42 -12 46Z M0 55 L5 86 L3 95Z','#63723888')
+ hairline('M-9 66 L-12 91 M11 76 L13 91','#7e8c41',.9)
+ for(const side of [-1,1]){
+  ctx.save();ctx.scale(side,1)
+  cut('M12 19 L19 20 L19 46 Q23 54 17 55 Q13 54 14 47Z',skin,outline,1.15)
+  cut('M7 4 Q19 4 21 23 L12 25 L7 14Z',sage,outline,1.2)
+  ctx.restore()
+ }
+ cut('M-9 3 Q0 0 10 4 Q16 9 13 24 L14 36 Q0 40 -14 36 L-13 24 Q-16 8 -9 3Z',sage,outline,1.35)
+ hairline('M-11 11 Q0 15 11 11 M1 14 L0 32 M-11 26 L-7 33 M12 27 L9 33','#788741',.9)
+ cut('M-14 33 Q0 36 14 33 L14 39 Q0 42 -14 39Z','#ca852c','#603416',1.1)
+ cut('M-6 -13 L-6 4 L6 4 L7 -13Z',skin,outline,1)
  // Back of the head, with just the right cheek catching the light.
  ctx.save();ctx.translate(2,-18)
  ctx.rotate(.13-.05*(aim-1)-.065*look+.018*sin(t*.9))
