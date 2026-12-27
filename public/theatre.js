@@ -63,41 +63,92 @@ function arm(x,y,ex,ey,wx,wy,angle,s=1,shade=velvet){
  cut('M-1 -2 Q2 -2 5 -5 L9 -6 L6 -3 Q10 -3 16 -5 Q17 -4 12 -2 L16 -2 Q15 0 11 1 L13 1 Q9 4 4 3 L-2 2Z',shade)
  ctx.restore()
 }
+// A single waist seam anchors the bodice, folds, print and both hems.
+function dancingSilk(q,lift){
+ const lag=.5-.5*cos(q-.34)
+ const left=-.63-.53*lift-.21*lag,right=.66+.09*sin(q-.5)-.15*lag
+ function fabric(u,v){
+  const a=left+(right-left)*u+.05*v*sin(q-.55*v)
+  const pleat=cos(12*pi*u)
+  const length=v*(73+v*(2.3*pleat+2*sin(3*pi*u+q-.6)))
+  return [(u-.5)*21+length*sin(a),length*cos(a)]
+ }
+ function panel(from,to,depth){
+  const path=new Path2D()
+  path.moveTo(...fabric(from,0))
+  for(let i=0;i<=48;i++)path.lineTo(...fabric(from+(to-from)*i/48,depth))
+  path.lineTo(...fabric(to,0));path.closePath()
+  return path
+ }
+ const lining=panel(0,1,1.065),silkPanel=panel(0,1,1)
+ ctx.fillStyle='#552039';ctx.fill(lining)
+ ctx.strokeStyle=burnish;ctx.lineWidth=.95;ctx.stroke(lining)
+ ctx.fillStyle=wash(-65,28,46,38,'#99122c','#ff512a','#c61032','#fe6331')
+ ctx.fill(silkPanel)
+ ctx.save();ctx.clip(silkPanel)
+ for(let j=0;j<7;j++){
+  const v=(j+.55)/7
+  const count=5+j*2
+  for(let k=0;k<count;k++){
+   const u=(k+.5+.18*(j%2))/count
+   const [x,y]=fabric(u,v),r=1.24+1.87*v
+   oval(x,y,r*.88,r,(k+j*2)%7?'#241023':'#fff0ae',left+(right-left)*u)
+  }
+ }
+ for(let i=0;i<6;i++){
+  ctx.fillStyle='#530c322e';ctx.fill(panel((i+.48)/6,(i+.88)/6,1))
+  ctx.fillStyle='#ffd58421';ctx.fill(panel(i/6,(i+.19)/6,1))
+ }
+ ctx.restore()
+ ctx.strokeStyle='#ffb35e';ctx.lineWidth=.85;ctx.stroke(silkPanel)
+}
 function dance(t){
- const q=t*1.34,flow=sin(q),rise=.5-.5*cos(q),x=6*flow
- const hip=-94-8*rise,shoulder=hip-54,lean=5*sin(q-.4)
- const dark=wash(0,-175,20,-23,'#422036','#211629','#341f35')
- oval(0,0,53,4,'#8e46378a')
- // The supporting foot stays on the sill as the other extends behind.
- segment(x+3,hip,-1,-47,10,6,nightInk)
- segment(-1,-47,2,-9,6,3.6,nightInk)
- cut('M-2 -14 L6 -11 Q8 -5 15 -4 Q20 1 12 1 L1 1 Q-3 0 -2 -14',nightInk)
- const kneeX=x-24-14*rise,kneeY=hip+42-13*rise
- const toeX=kneeX-13-29*rise,toeY=kneeY+35-31*rise
- const dress=skirtShape(sin(q-.91),rise,toeX-x-lean)
- // The rear leg can appear below the swinging hem, never through its side.
- ctx.save();ctx.translate(x+lean,shoulder);ctx.clip(dress.below)
- ctx.translate(-x-lean,-shoulder)
- segment(x-4,hip,kneeX,kneeY,10,5.7,velvet)
- segment(kneeX,kneeY,toeX,toeY,5.7,3.6,velvet)
- ctx.save();ctx.translate(toeX,toeY);ctx.rotate(.95*rise+.15)
- cut('M-4 -3 Q-5 1 -3 6 L-1 15 Q1 18 3 14 L4 4 L3 -3Z',velvet)
+ const q=t*.97,lift=.5-.5*cos(q),flow=sin(q)
+ const x=-4+3*lift+1.3*flow,hip=-94-6*lift
+ const waist=hip-13,lean=.025+.21*lift+.022*flow
+ oval(0,0,49,3.5,'#8e46378a')
+ // Solve the knee between a moving hip and a fixed ankle.
+ const dx=2-(x+3),dy=-10-hip
+ const bend=Math.sqrt(Math.max(0,46*46/(dx*dx+dy*dy)-.25))
+ const kx=x+3+dx/2+dy*bend,ky=hip+dy/2-dx*bend
+ segment(x+3,hip,kx,ky,8,5,nightInk)
+ segment(kx,ky,2,-10,5,3.1,nightInk)
+ cut('M-1 -12 L5 -12 Q6 -5 15 -3 Q20 0 13 0 H1 Q-2 0 -1 -12',nightInk)
+ // The raised leg unfolds behind the fabric, ending in a pointed toe.
+ const thigh=.32+.81*lift,shin=thigh+.17+.12*flow
+ const kneeX=x-4-44*sin(thigh),kneeY=hip+44*cos(thigh)
+ const ankleX=kneeX-41*sin(shin),ankleY=kneeY+41*cos(shin)
+ segment(x-4,hip,kneeX,kneeY,8,5,velvet)
+ segment(kneeX,kneeY,ankleX,ankleY,5,3,velvet)
+ ctx.save();ctx.translate(ankleX,ankleY);ctx.rotate(shin+.1)
+ cut('M-3 -2 Q-5 4 -1 14 Q1 18 2 13 L3 -2Z',velvet)
  ctx.restore()
+ ctx.save();ctx.translate(x,waist)
+ // Rotate around the waist. Upper arms and forearms trace linked arcs.
+ ctx.save();ctx.rotate(lean);ctx.translate(0,-42)
+ function port(sx,sy,a,b){
+  const ex=sx+32*cos(a),ey=sy+32*sin(a)
+  const wx=ex+30*cos(b),wy=ey+30*sin(b)
+  const hand=b+.16
+  arm(sx,sy,ex,ey,wx,wy,hand,.76,velvet)
+  return [wx+16*cos(hand),wy+16*sin(hand)]
+ }
+ const reach=.5-.5*cos(q+.38)
+ const [fx,fy]=port(9,3,.16-1.06*reach,-.47-1.07*reach)
+ profile(2,-22,1,.89,-.1-.33*reach,'bun')
+ cut('M-11 -3 Q-3 -7 8 -5 Q19 1 14 15 Q8 30 11 43 L-11 43 Q-7 31 -14 15 Q-18 4 -11 -3Z',wash(-14,10,15,32,'#57233a','#201428','#481e35'))
+ hairline('M-10 0 Q0 10 11 0',burnish,1)
+ for(let j=0;j<4;j++)circle(1,9+8*j,1.2,'#ffcc65')
+ const sweep=.5-.5*cos(q-.42)
+ port(-10,4,2.35+.62*sweep,2.82+.57*sweep)
+ const gx=fx+7,gy=fy-9
+ gleam(ctx,gx,gy,7+sin(3*t),'#ffd680',.95)
+ for(let j=1;j<=19;j++)circle(gx-3.1*j,gy+sin(j*.19+t)*5+j*.36,.4+(20-j)*.1,j%3?'#fff8cc':'#fc4125')
  ctx.restore()
- ctx.save();ctx.translate(x+lean,shoulder)
- const reach=sin(q-.74)
- arm(4,2,35,-15-14*reach,57-11*reach,-45-19*reach,-1.1-.46*reach,.88,velvet)
- profile(3,-23,1,.93,-.23-.14*reach,'bun')
- cut('M-10 -4 Q-7 -6 3 -7 Q19 -1 17 14 Q10 30 11 42 L15 53 Q2 60 -16 50 Q-6 39 -13 24 Q-22 3 -10 -4Z',dark)
- dottedSkirt(dress)
- for(let k=0;k<4;k++)circle(0,4+k*9,1.65,'#ffcc46')
- hairline('M-11 40 Q0 44 11 40',burnish,1.3)
- const handX=-62+30*rise,handY=24-86*rise
- arm(-9,4,-38+3*rise,14-43*rise,handX,handY,-3.1+1.42*rise,.89,nightInk)
+ dancingSilk(q,lift)
+ ctx.rotate(lean)
+ cut('M-11 -3 Q0 0 11 -3 L12 3 Q0 6 -12 3Z',burnish)
  ctx.restore()
- const gx=x+lean+63-15*reach,gy=shoulder-74-19*reach
- gleam(ctx,gx,gy,8+2*sin(3*t),'#ffd680',.95)
- for(let j=1;j<=22;j++)circle(gx-3.3*j,gy+sin(j*.19+t)*8+j*.36,.38+(23-j)*.112,j%3?'#fff8cc':'#fc4125')
 }
 function embrace(t){
  const join=smooth((t-.2)/2.1)
