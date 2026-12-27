@@ -77,14 +77,18 @@ function foxEar(side,t,look){
  cut('M-4 -6 L2 -16 L2 -7Z','#ffce72')
  ctx.restore()
 }
-function foxHead(t,look,x,y,rotation,turn=1){
+function foxHead(t,look,x,y,rotation,turn=1,skyward=false){
  ctx.save();ctx.translate(x,y-10)
  ctx.scale(turn<0?-1:1,1)
  ctx.rotate(rotation*Math.abs(turn));ctx.translate(0,10)
  foxEar(-1,t,look);foxEar(1,t,look)
  const z=Math.abs(turn)
  cut('M-10 0 L-17 -4 L-13 -7 L-16 -9 L-12 -12 Q-12 -24 1 -24 Q12 -24 14 -13 L15 -8 Q15 2 4 3 L-6 5 L-4 2Z',wash(-14,-8,9,-19,'#c65212','#ff8e13','#ffc145'),'#543222',1.4)
- if(z>.12){
+ if(skyward){
+  // A sliver of pale cheek beyond the right ear, seen from behind.
+  cut('M11 -14 Q15 -13 18 -11 Q16 -6 10 -4 L12 -8 L8 -7Z','#ffe2a0','#91441e',.8)
+  cut('M-10 -12 Q-1 -21 11 -15 L14 -8 L10 -9 L13 -4 L4 1 L-3 2Z',wash(-8,0,8,-17,'#e56811','#ff9417','#ffc653'))
+ }else if(z>.12){
   ctx.save();ctx.globalAlpha*=smooth((z-.12)/.56);ctx.translate(4,0);ctx.scale(.57+.43*z,1)
   cut('M2 -19 Q7 -18 10 -14 L22 -10 Q15 1 1 3 L-6 1Z','#ff9c1e')
   hairline('M9 -15 L22 -10 Q15 1 2 3',outline,1.2)
@@ -110,7 +114,7 @@ function seatedFox(t,look,landscape=wide,aim=1.08){
  if(!landscape)ctx.translate(0,-3.8)
  restingBody()
  foxBrush(t,look)
- foxHead(t,look,281,615,-.76*aim-.1*look+.035*sin(t*.79))
+ foxHead(t,look,283,615,.14-.045*(aim-1)-.055*look+.025*sin(t*.79),1,true)
  ctx.restore()
 }
 function prince(t,look,aim=1.13){
@@ -131,22 +135,16 @@ function prince(t,look,aim=1.13){
  hairline('M-14 20 L-4 23 M11 11 L10 27','#778242',.95)
  circle(11,23,1.1,'#805932')
  cut('M-7 -14 L-6 3 L5 2 L6 -13Z',skin,outline,1.1)
- // Rotate around the ear so the head stays joined to the collar.
- ctx.save();ctx.translate(0,-18)
- ctx.rotate(-.64*aim-.095*look+.018*sin(t*.9))
- cut('M-11 -7 Q-3 -20 11 -14 Q17 -11 17 -2 L21 2 Q22 4 18 4 Q18 14 11 14 L-4 12 L-12 6Z',wash(2,12,14,-8,'#efa765','#ffda9b','#fff0bd'),outline,1.35)
- oval(9,6,3.5,1.85,'#f2996988')
- oval(12,-1,1.65,2.12,'#3d2820')
- circle(12.45,-1.8,.54,'#fff9e1')
- hairline('M9 -6 Q11 -8 14 -7 M13 8 Q15 9 17 8','#80422a',.92)
- const gold=wash(-10,13,4,-23,'#e9991d','#ffcb29','#fff596')
- // Locks trail away from the forehead, independently of the head tilt.
- ctx.save();ctx.transform(1,-.08*gust(t),.08*gust(t),1,0,0)
- cut('M8 -13 Q1 -20 1 -25 L-6 -21 L-12 -25 L-14 -19 L-22 -22 L-20 -15 L-28 -15 L-23 -9 L-30 -6 L-23 -3 L-28 1 L-23 4 L-25 9 L-12 8Z',gold,'#986019',1.2)
+ // Back of the head, with just the right cheek catching the light.
+ ctx.save();ctx.translate(2,-18)
+ ctx.rotate(.13-.05*(aim-1)-.065*look+.018*sin(t*.9))
+ cut('M6 -13 Q21 -14 20 1 Q20 11 9 14 L-6 11Z',wash(9,12,20,-5,'#e89c52','#ffda99','#fff0bd'),outline,1.2)
+ const gold=wash(-9,16,5,-23,'#d98b1a','#ffc62b','#ffdf4a','#fff49a')
+ ctx.save();ctx.transform(1,-.05*gust(t),.07*gust(t),1,0,0)
+ cut('M-13 13 L-20 14 L-17 8 L-26 7 L-21 2 L-27 -3 L-21 -6 L-25 -13 L-17 -12 L-18 -20 L-10 -17 L-7 -25 L-1 -21 L5 -27 L7 -20 L15 -23 L14 -17 L22 -16 L18 -11 L23 -7 L18 -6 Q17 1 13 5 L16 8 L10 9 L9 15 L4 13 L0 17 L-5 14 L-12 18Z',gold,'#925818',1.25)
+ cut('M-18 -7 L-12 -8 L-13 -14 L-7 -12 L-3 -19 L2 -15 L10 -18 L6 -12 L13 -11 Q1 -12 -6 -5 L-8 -9Z','#fff195')
+ hairline('M-19 1 L-12 5 L-13 1 M-7 10 L-3 7 L-2 11 M5 9 Q10 6 11 1','#de941d',1)
  ctx.restore()
- cut('M-7 14 L-14 18 L-14 13 L-21 14 L-19 9 L-25 6 L-20 2 Q-24 -10 -14 -16 Q-7 -22 1 -21 L8 -25 L9 -20 L16 -22 L15 -17 Q22 -16 22 -10 L15 -12 L15 -8 L9 -11 L7 -6 L3 -8 L1 2 L-4 1 L-5 9Z',gold,'#976222',1.3)
- cut('M-20 -5 L-23 -11 L-16 -10 L-18 -16 L-9 -15 L-4 -19 L6 -18 L-2 -14 L3 -12 L-10 -10 L-9 -6 L-15 -8Z','#fff091')
- cut('M-2 7 C-10 8 -10 -3 -4 -2 Q-1 -2 0 1',skin,'#b57339',1.15)
  ctx.restore()
  cut('M-11 -3 Q-2 1 8 -3 L11 5 Q2 9 -12 5Z','#ffd536','#965818',1.3)
  cut('M-12 -3 Q-21 0 -14 6 L-9 5 L-8 -2Z','#ffba19','#98541a',1.15)
