@@ -360,7 +360,9 @@ function trackRoom(now){
  if(i===0)add(37,6*sin(t*1.34),0,195,49)
  if(i===1){
   const join=smooth((t-.2)/2.1)
-  add(38,-39+15*join,0,204,36);add(39,35-12*join,0,188,36)
+  const drift=join*5*sin(t*.93)
+  add(38,(-60-12*(1-join)+drift)/1.39,10,290,32)
+  add(39,(3+16*(1-join)+drift)/1.39,10,264,32)
  }
  if(i===2){
   const q=t%8.5,lift=smooth((q-.35)/1.65)*(1-smooth((q-4.2)/1.8))
