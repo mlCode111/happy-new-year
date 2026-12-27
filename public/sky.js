@@ -36,6 +36,7 @@ function layer(width,height){
  const a=document.createElement('canvas');a.width=width;a.height=height
  return a.getContext('2d')
 }
+let skyShade
 function build(){
  const image=portraits[Number(innerWidth/innerHeight>1.06)]
  if(!image.src)image.src=(image===portraits[0]?'vertical':'horizontal')+'.png'
@@ -50,6 +51,11 @@ function build(){
  const W=Math.max(w,Math.min(w*1.14,h*(wide?1.22:.502))),H=Math.max(h,w/(wide?2: .79))
  const left=(w-W)/2,top=(h-H)*.71
  const locate=([x,y])=>[left+x*W,top+y*H]
+ // Anchor the fade to the artwork so it stays above the roofs on resize.
+ const horizon=wide?.46:.45
+ skyShade=ctx.createLinearGradient(0,top+H*(horizon-.10),0,top+H*horizon)
+ skyShade.addColorStop(0,'rgba(0,0,0,.55)')
+ skyShade.addColorStop(1,'rgba(0,0,0,0)')
  place=locate
  band=u=>locate([u,wide?.64-.43*u-.18*u*u:.505-.32*u-.105*u*u])
  river=(wide?[
@@ -181,6 +187,12 @@ function world(time,lights,amount,focus){
    if(r>.92)haze(ctx,X,Y,14,'#ff9a3d',.48*light*smooth(L/.3))
   }
  }
+ // Dim the painted galaxy and twinkles before drawing the fireworks.
+ ctx.globalCompositeOperation='source-over'
+ ctx.globalAlpha=1
+ ctx.fillStyle=skyShade
+ ctx.fillRect(0,0,w,h)
+ ctx.globalCompositeOperation='lighter'
  windows.forEach(([x,y],i)=>haze(ctx,x,y,unit*.135,'#ffa546',(.14+.055*sin(i*17+t*2))*smooth((L-.235-.14*i)/.32)))
  ctx.restore()
 }
