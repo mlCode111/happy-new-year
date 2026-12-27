@@ -128,6 +128,7 @@ poll()
 let drawing=false,strokes=[]
 const dust=[]
 function mode(on){
+ shapeControls.hidden=true
  drawing=on;press=null;strokes=[];dust.length=0
  document.body.classList.toggle('drawing',on)
  el('actions').hidden=on
@@ -174,6 +175,9 @@ function surpriseShapes(){
 let surpriseDeck=[],previousSurprise=-1
 function nextSurprise(cx,cy){
  const shapes=surpriseShapes()
+ return placeShape(shapes[pickSurprise(shapes)],cx,cy)
+}
+function pickSurprise(shapes){
  if(!surpriseDeck.length){
   surpriseDeck=shapes.map((_,i)=>i)
   for(let i=surpriseDeck.length-1;i>0;i--){
@@ -183,15 +187,37 @@ function nextSurprise(cx,cy){
   if(surpriseDeck.at(-1)===previousSurprise)surpriseDeck.reverse()
  }
  previousSurprise=surpriseDeck.pop()
- const lines=shapes[previousSurprise],points=lines.flat()
+ return previousSurprise
+}
+function placeShape(lines,cx,cy){
+ const points=lines.flat()
  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
  const scale=unit*.56/Math.max(right-left,bottom-top)
  return lines.map(line=>line.map(([x,y])=>[cx+(x-(left+right)/2)*scale,cy+(y-(top+bottom)/2)*scale]))
 }
-el('surprise').onclick=()=>{
- strokes=nextSurprise(w*.5,h*.4)
+const shapeControls=document.createElement('div')
+shapeControls.hidden=true
+shapeControls.innerHTML=`
+ <button aria-label="Previous shape" style="left:1vw">‹</button>
+ <button aria-label="Next shape" style="right:1vw">›</button>`
+el('tools').append(shapeControls)
+let shapeIndex=0
+function browseShape(step){
+ const shapes=surpriseShapes()
+ shapeIndex=(shapeIndex+step+shapes.length)%shapes.length
+ strokes=placeShape(shapes[shapeIndex],w*.5,h*.4)
+ shapeControls.hidden=false
+ el('hint').textContent='Shape '+(shapeIndex+1)+' of '+shapes.length
  el('launch').disabled=false
+}
+Array.from(shapeControls.children).forEach((button,i)=>{
+ button.style.cssText+=';position:fixed;top:40%;transform:translateY(-50%);font:32px Georgia,serif;background:#070b2266;border-radius:50%;text-shadow:0 0 10px #ffc580'
+ button.onclick=()=>browseShape(i?1:-1)
+})
+el('surprise').onclick=()=>{
+ shapeIndex=pickSurprise(surpriseShapes())
+ browseShape(0)
 }
 el('launch').onclick=()=>{
  if(!strokes.length)return
