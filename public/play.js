@@ -43,6 +43,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)silenceCat(
 el('sound').onclick=()=>{
  audio??=new AudioContext()
  audio.resume();enabled=!enabled;el('sound').setAttribute('aria-pressed',enabled)
+ greetingVoice=enabled
+ if(!enabled)stopGreeting()
  setCatSound(enabled)
  if(enabled)noise(.15)
 }
@@ -267,6 +269,106 @@ function submit(x,y,p,lines){
   if(!r.ok)throw Error()
  }).catch(()=>{connection(false);say('This wish stays on your screen.')})
 }
+// Stable IDs follow the prince, the 36 walkers, then the five window visitors.
+const greetings=[
+ ['fr-FR','Bonne année !'],['en-US','Happy New Year!'],['zh-CN','新年快乐！'],
+ ['es-ES','¡Feliz Año Nuevo!'],['hi-IN','नया साल मुबारक हो!'],['ar-EG','سنة جديدة سعيدة!'],
+ ['pt-BR','Feliz Ano Novo!'],['ja-JP','明けましておめでとうございます！'],['de-DE','Frohes neues Jahr!'],
+ ['ko-KR','새해 복 많이 받으세요!'],['it-IT','Buon anno!'],['ru-RU','С Новым годом!'],
+ ['bn-BD','শুভ নববর্ষ!'],['tr-TR','Mutlu yıllar!'],['vi-VN','Chúc mừng năm mới!'],
+ ['id-ID','Selamat Tahun Baru!'],['th-TH','สวัสดีปีใหม่!'],['nl-NL','Gelukkig nieuwjaar!'],
+ ['pl-PL','Szczęśliwego Nowego Roku!'],['uk-UA','З Новим роком!'],['el-GR','Καλή χρονιά!'],
+ ['sw-KE','Heri ya mwaka mpya!'],['sv-SE','Gott nytt år!'],['ro-RO','La mulți ani!'],
+ ['da-DK','Godt nytår!'],['fi-FI','Hyvää uutta vuotta!'],['cs-CZ','Šťastný nový rok!'],
+ ['hu-HU','Boldog új évet!'],['he-IL','שנה טובה!'],['fa-IR','سال نو مبارک!'],
+ ['ur-PK','نیا سال مبارک ہو!'],['ta-IN','இனிய புத்தாண்டு வாழ்த்துகள்!'],['fil-PH','Manigong Bagong Taon!'],
+ ['mr-IN','नवीन वर्षाच्या शुभेच्छा!'],['te-IN','నూతన సంవత్సర శుభాకాంక్షలు!'],['gu-IN','નવા વર્ષની શુભકામનાઓ!'],
+ ['pa-IN','ਨਵਾਂ ਸਾਲ ਮੁਬਾਰਕ!'],['nb-NO','Godt nytt år!'],['hr-HR','Sretna Nova godina!'],
+ ['bg-BG','Честита Нова година!'],['lt-LT','Laimingų Naujųjų metų!'],['ca-ES','Bon any nou!']
+]
+const speakers=new Map()
+const bubble=document.createElement('div')
+bubble.setAttribute('role','status')
+bubble.dir='auto'
+bubble.style.cssText='position:fixed;z-index:12;pointer-events:none;max-width:min(78vw,320px);padding:9px 15px;border-radius:18px;background:#fff1d8;color:#16213b;box-shadow:0 3px 15px #04071866;font:17px/1.35 Georgia,serif;overflow-wrap:anywhere;opacity:0;transition:opacity .2s'
+const bubbleTail=document.createElement('span')
+bubbleTail.style.cssText='position:absolute;bottom:-5px;width:11px;height:11px;transform:rotate(45deg);background:inherit'
+document.body.append(bubble)
+let greetingId=null,greetingUntil=0,greetingVoice=true,greetingSpeech
+function stopGreeting(){
+ greetingId=null
+ bubble.style.opacity=0
+ if(greetingSpeech)window.speechSynthesis?.cancel()
+ greetingSpeech=null
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGreeting()})
+function followGreeting(){
+ if(greetingId===null)return
+ const p=speakers.get(greetingId)
+ if(!p||clock()>greetingUntil||drawing||solo||!!story!==(greetingId>=37))return stopGreeting()
+ const width=bubble.offsetWidth
+ const left=Math.max(8,Math.min(w-width-8,p.x-width/2))
+ bubble.style.left=left+'px'
+ bubble.style.top=Math.max(6,p.y-p.height-bubble.offsetHeight-10)+'px'
+ bubbleTail.style.left=Math.max(10,Math.min(width-21,p.x-left-5))+'px'
+}
+function greetAt(x,y){
+ let best=Infinity,id=null
+ for(const [key,p] of speakers){
+  if(!story&&x<stage.x-18*stage.size&&Math.hypot(x-stage.x+(56-foxStep)*stage.size,y-stage.y+44*stage.size)<Math.max(27,61*stage.size))return false
+  if(!!story!==(key>=37))continue
+  const dx=x-p.x,dy=y-p.y
+  const distance=Math.hypot(dx,dy+p.height*clamp(-dy/p.height))
+  const score=distance+.05*Math.abs(dy+p.height*.55)
+  if(distance<=p.radius&&score<best){best=score;id=key}
+ }
+ if(id===null)return false
+ stopGreeting()
+ const [lang,message]=greetings[id]
+ greetingId=id;greetingUntil=clock()+3.6
+ bubble.lang=lang;bubble.textContent=message;bubble.append(bubbleTail)
+ followGreeting();bubble.style.opacity=1
+ const synth=window.speechSynthesis
+ if(greetingVoice&&synth&&window.SpeechSynthesisUtterance){
+  const speech=new SpeechSynthesisUtterance(message)
+  speech.lang=lang
+  const voices=synth.getVoices()
+  const voice=voices.find(v=>v.lang===lang)||voices.find(v=>v.lang.split(/[-_]/)[0]===lang.split('-')[0])
+  if(voice)speech.voice=voice
+  speech.rate=.94
+  greetingSpeech=speech
+  speech.onend=speech.onerror=()=>{if(greetingSpeech===speech)greetingSpeech=null}
+  synth.speak(speech)
+ }
+ return true
+}
+// Track actual walking positions only during the interactive sky render.
+const renderNeighbor=drawPerson
+drawPerson=function(p,t,width){
+ if(trackingRoof&&p.opacity>.15)speakers.set(p.i+1,{x:p.x,y:p.y,height:p.height,radius:Math.max(15,p.height*.25)})
+ renderNeighbor(p,t,width)
+}
+let trackingRoof=false
+function trackRoom(now){
+ if(story.scene===3||(!reduce&&now-story.birth<.55))return
+ const i=story.scene,k=Math.min(w*.94,h*(h<=530?.49:.55))/360
+ const scale=k*[1.17,1.39,1.29][i],base=h*.433+k*[151,180,225][i]
+ const t=reduce?2.6:Math.max(0,now-story.birth-.47)
+ function add(id,x,feet,height,radius){
+  speakers.set(id,{x:w/2+x*scale,y:base+feet*scale,height:height*scale,radius:radius*scale})
+ }
+ if(i===0)add(37,6*sin(t*1.34),0,195,49)
+ if(i===1){
+  const join=smooth((t-.2)/2.1)
+  add(38,-39+15*join,0,204,36);add(39,35-12*join,0,188,36)
+ }
+ if(i===2){
+  const q=t%8.5,lift=smooth((q-.35)/1.65)*(1-smooth((q-4.2)/1.8))
+  add(40,-43+6*lift,0,170+14*lift,39)
+  add(41,12+16*lift,-43-76*lift,121,33)
+ }
+}
+
 function send(){
  if(!press)return
  const {line,x,y,time}=press
@@ -275,7 +377,7 @@ function send(){
   strokes.push(line);el('launch').disabled=false
  }else{
   const tap=clock()-time<.55&&line.every(([a,b])=>Math.hypot(a-line[0][0],b-line[0][1])<11)
-  if(tap&&discover(...line[0]))return
+  if(tap&&(greetAt(...line[0])||discover(...line[0])))return
   if(tap&&Math.random()<.30)return submit(x,y,.91,nextSurprise(x*w,y*h))
   submit(x,y,Math.min(1,.24+(clock()-time)*.65),[line])
  }
@@ -283,6 +385,7 @@ function send(){
 function begin(x,y){
  if(!w||press)return
  if(story){
+  if(greetAt(x,y))return
   const point=catPoint(story,x,y)
   if(point){story.petting=true;patCat(story,point)}
   else closeStory()
@@ -426,7 +529,10 @@ function paint(now){
  if(story&&(reduce||now-story.birth>=.64)){tinyStory(now);return}
  world(now,events,progress,focus)
  windowSignals(time)
+ trackingRoof=true
  audience(now)
+ trackingRoof=false
+ speakers.set(0,{x:stage.x+princeStep*stage.size,y:stage.y,height:137*stage.size,radius:Math.max(15,26*stage.size)})
  companions(time)
  finale(now)
  if(!started||solo)heart(time)
@@ -458,7 +564,7 @@ function paint(now){
 }
 let lastFrame=-100
 function frame(t){
- if(ground&&t-lastFrame>30){paint(t/1000);lastFrame=t}
+ if(ground&&t-lastFrame>30){speakers.clear();paint(t/1000);if(story)trackRoom(t/1000);followGreeting();lastFrame=t}
  requestAnimationFrame(frame)
 }
 el('save').onclick=()=>{
