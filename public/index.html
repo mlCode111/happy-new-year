@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030410"><title>We Are Here · New Year’s Eve</title>
+<link rel="stylesheet" href="sky.css"></head>
+<body>
+<canvas tabindex="0" aria-label="The Little Prince and his fox watch the sky from a rooftop. Tap, hold, or trace a shape to launch a wish. Use Space on a keyboard."></canvas>
+<header>
+<button id="about" aria-label="About this sky"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7v1"/></svg></button>
+<button id="keepsake">✧　Keepsake</button>
+<button id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10Z"/><path class="off" d="m16 10 5 5m-5 0 5-5"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button>
+</header>
+<div id="title"><h1>Make a wish</h1></div>
+<div id="poem" aria-live="polite"></div>
+<div id="scene"><span id="sceneName" aria-live="polite"></span><button id="pat">Pat the cat</button><button id="leave">Back to the sky</button></div>
+<footer>
+<div id="hint">Tap a star, or draw in the sky.</div>
+<div id="colors" role="group" aria-label="Firework color"></div>
+<div id="actions" hidden><button id="before" aria-pressed="false">Beginning</button><button id="draw">Draw</button><button id="save">Save</button></div>
+<div id="tools" hidden><button id="cancel">Back</button><button id="clear">Clear</button><button id="surprise">Surprise</button><button id="launch">Launch</button></div>
+</footer>
+<dialog><button id="close" aria-label="Close">×</button><div class="kicker">New Year’s Eve</div><h2>We Are Here</h2>
+<p>Tap to send a star. Trace a shape and lift your finger to see it bloom. Choose Draw to combine several strokes.</p>
+<p>Tap the fox twice. Visit a glowing window, then return for a surprise.</p>
+<p>Wishes from different screens within three seconds can meet. Twelve new wishes start the endless show.</p>
+<p>Open Keepsake to save our shared artwork. The New Year edition is captured at midnight UTC on January 1.</p>
+<small id="status"></small>
+<button id="return">Back to the sky</button></dialog>
+<dialog id="gallery" aria-label="Our shared sky">
+<button id="dismiss" aria-label="Close keepsake">×</button>
+<div class="kicker" id="edition">Our shared sky</div>
+<img id="print" alt="A portrait of our wishes above the city">
+<small id="caption" aria-live="polite"></small>
+<button id="switch" hidden>Midnight edition</button>
+<button id="download">Save artwork</button>
+</dialog>
+<script src="sky.js"></script><script src="companions.js"></script><script src="wardrobe.js"></script><script src="neighbors.js"></script><script src="celebrate.js"></script><script src="interiors.js"></script><script src="gallery.js"></script><script src="catSounds.js"></script><script src="visitor.js"></script><script src="theatre.js"></script><script src="pounce.js"></script><script src="discoveries.js"></script><script src="keepsake.js"></script><script src="play.js"></script>
+</body></html>
