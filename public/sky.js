@@ -157,6 +157,44 @@ function along(t){
  const a=river[Math.max(0,i-1)],b=river[i],c=river[i+1],d=river[Math.min(i+2,river.length-1)]
  return [0,1].map(k=>b[k]+.5*u*(c[k]-a[k]+u*(2*a[k]-5*b[k]+4*c[k]-d[k]+u*(3*(b[k]-c[k])+d[k]-a[k]))))
 }
+let meteorStart,meteorFlight
+function shootingStar(t){
+ if(reduce)return
+ if(meteorStart===undefined)meteorStart=t+4+5*Math.random()
+ if(t<meteorStart)return
+ if(!meteorFlight){
+  meteorStart=t
+  meteorFlight={x:.61+.34*Math.random(),y:.09+.09*Math.random(),
+   dx:.32+.23*Math.random(),dy:.09+.09*Math.random(),duration:.8+.55*Math.random()}
+ }
+ const m=meteorFlight,u=(t-meteorStart)/m.duration
+ if(u>=1){
+  meteorFlight=null
+  meteorStart=t+10+20*Math.random()
+  return
+ }
+ const fade=smooth(u/.15)*smooth((1-u)/.38)
+ const dx=-m.dx*w,dy=m.dy*h
+ const x=m.x*w+dx*u,y=m.y*h+dy*u
+ const tail=Math.min(u,.42)
+ if(!tail)return
+ ctx.save()
+ ctx.translate(x,y)
+ ctx.rotate(Math.atan2(dy,dx))
+ const length=tail*Math.hypot(dx,dy)
+ const trail=ctx.createLinearGradient(-length,0,0,0)
+ trail.addColorStop(0,'#93baff00')
+ trail.addColorStop(.7,'#cce1ff70')
+ trail.addColorStop(1,'#fff3cc')
+ ctx.fillStyle=trail
+ for(const width of [3,.85]){
+  ctx.globalAlpha=fade*(width>1?.14:.92)
+  ctx.beginPath();ctx.moveTo(-length,0)
+  ctx.lineTo(0,-width);ctx.lineTo(0,width);ctx.closePath();ctx.fill()
+ }
+ ctx.restore()
+ gleam(ctx,x,y,3,'#ffe9be',fade)
+}
 function world(time,lights,amount,focus){
  const t=reduce?0:time,L=amount*focus
  ctx.fillStyle='#020309';ctx.fillRect(0,0,w,h)
@@ -193,6 +231,7 @@ function world(time,lights,amount,focus){
  ctx.fillStyle=skyShade
  ctx.fillRect(0,0,w,h)
  ctx.globalCompositeOperation='lighter'
+ shootingStar(t)
  windows.forEach(([x,y],i)=>haze(ctx,x,y,unit*.135,'#ffa546',(.14+.055*sin(i*17+t*2))*smooth((L-.235-.14*i)/.32)))
  ctx.restore()
 }
