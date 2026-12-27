@@ -110,6 +110,7 @@ function restingBody(){
 function seatedFox(t,look,landscape=wide,aim=1.08){
  ctx.save()
  if(!landscape)ctx.translate(0,-3.8)
+ ctx.transform(1,0,-.075,1,.075*677,0)
  restingBody()
  foxBrush(t,look)
  foxHead(t,look,283,615,.14-.045*(aim-1)-.055*look+.025*sin(t*.79),1,true)
@@ -183,8 +184,12 @@ function companions(t){
  ctx.lineJoin='round'
  const [starX,starY]=wishStar()
  const aim=(dx,dy)=>Math.atan2(y+dy*size-starY,starX-x-dx*size)
+ ctx.save()
+ ctx.transform(1,0,-.055,1,.055*680,0)
  scarf(t)
+ ctx.restore()
  playFox(t,look,aim(-49+foxStep,-73))
+ ctx.transform(1,0,-.055,1,.055*680,0)
  prince(t,look,aim(princeStep,-115))
  ctx.restore()
 }
