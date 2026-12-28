@@ -156,9 +156,19 @@ function embrace(t){
  const x=-39+14.8*join+sway,y=35-12.4*join+sway
  const shoulder=-167+1.6*sin(t*1.7)
  oval(0,-1,67,5,'#8a4b4077')
- // One reaches out first, then the second settles against their shoulder.
+ // Meet at a shared lip position, then ease apart while holding hands.
+ const kiss=smooth((t-1.38)/1.12)*(1-smooth((t-4.15)/1.3))
+ function leanIn(side,scale,angle,style){
+  const a=blend(angle,side===1?.31:-.51,kiss)
+  const dx=side*scale*(12.6*cos(a)-7*sin(a))
+  const dy=scale*(12.6*sin(a)+7*cos(a))
+  const hx=blend(side*(3+3*join),sway-1-(side===1?x:y)-dx,kiss)
+  const hy=blend(-25+3*join,-9-(side===1?0:14)-dy,kiss)
+  profile(hx,hy,side,scale,a,style,kiss>.42)
+  return [hx,hy]
+ }
  ctx.save();ctx.translate(x,shoulder)
- profile(3+3*join,-25+6*join,1,1.19,.14+.24*join,'short',join>.65)
+ leanIn(1,1.19,.14+.13*join,'short')
  cut('M-41 171 Q-22 120 -22 99 Q-24 65 -22 19 Q-25 -5 -9 -6 L8 -5 Q25 3 18 44 L23 104 L18 104 L21 170Z',brocade(0),'#391a27',1.6)
  cut('M-12 -7 L3 -12 L16 3 L10 9Z','#492332')
  hairline('M-13 -7 L8 7 L1 11 L13 37','#865043',1.2)
@@ -166,10 +176,10 @@ function embrace(t){
  for(let i=0;i<3;i++)circle(10,42+i*16,1.08,'#b97c50')
  ctx.restore()
  ctx.save();ctx.translate(y,shoulder+14)
- profile(-3-3*join,-25+6*join,-1,1.08,-.28+.24*join,'wave',join>.65)
+ const [headX,headY]=leanIn(-1,1.08,-.28-.08*join,'wave')
  cut('M-19 164 Q-27 118 -14 65 Q-11 43 -18 26 Q-27 2 -6 -7 L10 -6 Q25 0 18 31 Q9 55 20 74 Q39 104 58 163Z',brocade(1),'#59233a',1.35)
  for(let j=0;j<8;j++){
-  const u=j/7,px=4+17*sin(u*2),py=-34+33*u
+  const u=j/7,px=headX+10+17*sin(u*2),py=headY-15+33*u
   circle(px,py,3.35,'#e8aa36');circle(px,py,2.45,j%2?'#b6321b':'#ffefad');circle(px,py,1,'#472238')
  }
  cut('M-12 -8 C-7 5 20 4 23 -7 Q20 -14 11 -12Z','#913d36')
