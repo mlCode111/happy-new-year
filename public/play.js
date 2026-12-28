@@ -307,10 +307,10 @@ function followGreeting(){
  const p=speakers.get(greetingId)
  if(!p||clock()>greetingUntil||drawing||solo||!!story!==(greetingId>=37))return stopGreeting()
  const width=bubble.offsetWidth
- const left=Math.max(8,Math.min(w-width-8,p.x-width/2))
+ const left=Math.max(8,Math.min(w-width-8,p.x+(p.lean||0)-width/2))
  bubble.style.left=left+'px'
  bubble.style.top=Math.max(6,p.y-p.height-bubble.offsetHeight-10)+'px'
- bubbleTail.style.left=Math.max(10,Math.min(width-21,p.x-left-5))+'px'
+ bubbleTail.style.left=Math.max(10,Math.min(width-21,p.x+(p.lean||0)-left-5))+'px'
 }
 function greetAt(x,y){
  let best=Infinity,id=null
@@ -318,7 +318,10 @@ function greetAt(x,y){
   if(!story&&x<stage.x-18*stage.size&&Math.hypot(x-stage.x+(56-foxStep)*stage.size,y-stage.y+44*stage.size)<Math.max(27,61*stage.size))return false
   if(!!story!==(key>=37))continue
   const dx=x-p.x,dy=y-p.y
-  const distance=Math.hypot(dx,dy+p.height*clamp(-dy/p.height))
+  // A diagonal segment follows each tilted figure from head to waist.
+  const lean=p.lean||0
+  const along=clamp((dx*lean-dy*p.height)/(lean*lean+p.height*p.height||1))
+  const distance=Math.hypot(dx-lean*along,dy+p.height*along)
   const score=distance+.05*Math.abs(dy+p.height*.55)
   if(distance<=p.radius&&score<best){best=score;id=key}
  }
@@ -359,8 +362,19 @@ function trackRoom(now){
  }
  if(i===0)add(37,6*sin(t*1.34),0,195,49)
  if(i===1){
-  const join=smooth((t-.2)/2.1)
-  add(38,-39+15*join,0,204,36);add(39,35-12*join,0,188,36)
+  const {angle,rise}=undertowPose(t)
+  const unit=k*360/648
+  function point(x,y){
+   const u=x-345,v=y-446
+   return [w/2+unit*(21+u*cos(angle)-v*sin(angle)),
+           h*.433+unit*(41+rise+u*sin(angle)+v*cos(angle))]
+  }
+  function partner(id,hx,hy,wx,wy){
+   const [x,y]=point(wx,wy),[a,b]=point(hx,hy)
+   speakers.set(id,{x,y,height:y-b,lean:a-x,radius:72*unit})
+  }
+  partner(38,237,197,415,394)
+  partner(39,161,290,299,449)
  }
  if(i===2){
   const q=t%8.5,lift=smooth((q-.35)/1.65)*(1-smooth((q-4.2)/1.8))
