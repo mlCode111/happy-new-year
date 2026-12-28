@@ -22,8 +22,8 @@ function catEye(side,open,gaze,vertical){
  }
  ctx.restore()
 }
-function catFace(t,pet,voice,gaze,vertical,blink){
- const shut=Math.max(0,1-Math.abs((t+1.24)%4.6-2.3)/.13)
+function catFace(t,pet,voice,gaze,vertical,blink,remaining){
+ const shut=smooth(remaining/.3)*Math.max(0,1-Math.abs((t+1.24)%4.6-2.3)/.13)
  for(const k of [-1,1]){
   ctx.save();ctx.translate(k*12,-12);ctx.scale(k,1)
   ctx.rotate(.045+.24*Math.max(0,sin(t*2.1+k))**14+.16*pet)
@@ -120,8 +120,19 @@ function kittenStar(plan,time){
  const f=bat?1-(1-u)**2:smooth(u)
  return [blend(x,a,f)+sin(f*pi)**2*(j%2?9:-9),blend(y,b,f)-sin(f*pi)**2*8]
 }
+const kittenPlaySeconds=10
 function visitor(t,scene){
  const now=clock(),age=now-(scene.lastPat??-100),call=now-(scene.call??-100)
+ const remaining=(scene.lastTouch??scene.birth)+kittenPlaySeconds-now
+ // Pause only the visitor's clock. The curtain and other room effects
+ // continue on the original story clock behind the seated cat.
+ if(!reduce){
+  if(remaining<=0){
+   scene.restTime??=Math.max(0,t+remaining)
+   t=scene.restTime
+  }
+  t-=scene.pausedFor||0
+ }
  const pet=reduce?0:smooth((now-(scene.petStart??-100))/.19)*(1-smooth((age-.49)/.84))
  const voice=reduce?0:smooth((call-.05)/.16)*(1-smooth((call-.42)/.48))
  if(!scene.plan||t<scene.planStart-1.32){
@@ -130,8 +141,14 @@ function visitor(t,scene){
  }
  let plan=scene.plan
  if(!reduce&&t>=scene.planStart+(plan.wait+plan.duration)/plan.speed){
-  scene.planStart=t
-  plan=scene.plan=kittenPlan(plan)
+  // Only start a chase that can finish on the sill before rest.
+  // Keep a rejected plan for the next touch rather than rerolling it each frame.
+  const next=scene.nextPlan??=kittenPlan(plan)
+  if((next.wait+next.duration)/next.speed+.2<=remaining){
+   scene.planStart=t
+   plan=scene.plan=next
+   scene.nextPlan=null
+  }
  }
  const time=reduce?0:Math.max(0,t-scene.planStart)*plan.speed
  const q=time-plan.wait
@@ -332,7 +349,7 @@ function visitor(t,scene){
  ctx.restore()
  foreleg(-1)
  ctx.save();ctx.translate(hx,hy);ctx.rotate(headAngle)
- catFace(t,pet,voice,Math.tanh(gaze/40)*(1-pet),Math.tanh(lookY/55),pop*(1-lure))
+ catFace(t,pet,voice,Math.tanh(gaze/40)*(1-pet),Math.tanh(lookY/55),pop*(1-lure),remaining)
  ctx.restore()
  // A four-pointed spark leaves a short trail. Each catch scatters flecks.
  for(let i=12;i>0;i--){
@@ -407,6 +424,11 @@ function petSounds(scene,meow){
 }
 function patCat(scene,point){
  const now=clock()
+ // Every poke, stroke or star tap renews play, even during audio cooldown.
+ const until=(scene.lastTouch??scene.birth)+kittenPlaySeconds
+ scene.pausedFor=(scene.pausedFor||0)+Math.max(0,now-until)
+ scene.restTime=null
+ scene.lastTouch=now
  if(point.toy){
   scene.petting=false
   if(now-(scene.starTap??-100)>1.03){
