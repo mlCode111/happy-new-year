@@ -358,9 +358,7 @@ function trackRoom(now){
   speakers.set(id,{x:w/2+x*scale,y:base+feet*scale,height:height*scale,radius:radius*scale})
  }
  if(i===0)add(37,6*sin(t*1.34),0,195,49)
- if(i===1&&typeof kissPainting!=="undefined"&&kissPainting.complete&&kissPainting.naturalWidth){
-  add(38,-56,0,267,34);add(39,-9,0,249,34)
- }else if(i===1){
+ if(i===1){
   const join=smooth((t-.2)/2.1)
   add(38,-39+15*join,0,204,36);add(39,35-12*join,0,188,36)
  }
