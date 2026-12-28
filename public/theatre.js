@@ -53,19 +53,23 @@ function profile(x,y,side,scale,angle,style,closed=false){
   if(hair)hairline('M11 -4.3 Q12.9 -4.2 13.8 -4.8 M10 -4.5 Q12 -4.7 13 -5.8',nightInk,.33)
  }
  }
+ const outlineHair=typeof closed==='object'?brushCut:cut
+ if(typeof closed==='object'){
+  hairline(hair?'M-14 -12 Q-28 1 -20 14 Q-17 23 -22 29 M7 -14 Q14 -11 14 -6':'M-16 -6 Q-16 -19 -3 -19 M4 -19 Q17 -19 18 -10','#41212a',.55)
+ }
  if(hair){
-  if(style==='wave')cut('M-11 -14 C-24 -8 -16 5 -23 14 C-32 31 -12 46 -29 60 Q-11 53 -5 24 L0 9Z',nightInk)
+  if(style==='wave')outlineHair('M-11 -14 C-24 -8 -16 5 -23 14 C-32 31 -12 46 -29 60 Q-11 53 -5 24 L0 9Z',nightInk)
   else{
    oval(-12,-15,9.5,8.5,nightInk,-.51)
    hairline('M-20 -12 Q-22 -24 -10 -23 M-18 -17 Q-10 -4 -8 -18','#8e503e',.7)
-   cut('M-14 -9 C-25 5 -10 6 -20 16 Q-13 14 -14 6Z',nightInk)
+   outlineHair('M-14 -9 C-25 5 -10 6 -20 16 Q-13 14 -14 6Z',nightInk)
   }
-  cut('M-9 12 C-21 5 -19 -11 -10 -16 C-3 -23 10 -22 15 -10 Q7 -11 4 -6 Q-1 -2 -2 6 Q-5 6 -9 12Z',nightInk)
+  outlineHair('M-9 12 C-21 5 -19 -11 -10 -16 C-3 -23 10 -22 15 -10 Q7 -11 4 -6 Q-1 -2 -2 6 Q-5 6 -9 12Z',nightInk)
   hairline('M-13 5 Q-17 -9 -5 -15 M-11 7 Q-10 -4 1 -9 M1 -19 Q9 -18 13 -13','#724034')
   circle(-2,5,1.25,burnish)
   stroke([[-2,6],[-2,10]],'#dc9848',.62);circle(-2,10.4,.94,'#ffe796')
  }else{
-  cut('M-9 12 Q-17 7 -16 -6 L-18 -4 Q-19 -10 -13 -14 L-16 -16 Q-10 -20 -6 -18 L-6 -21 C3 -17 11 -24 16 -14 Q20 -10 14 -8 L8 -11 Q11 -7 1 -7 L0 0 Q-7 -5 -5 5Z',nightInk)
+  outlineHair('M-9 12 Q-17 7 -16 -6 L-18 -4 Q-19 -10 -13 -14 L-16 -16 Q-10 -20 -6 -18 L-6 -21 C3 -17 11 -24 16 -14 Q20 -10 14 -8 L8 -11 Q11 -7 1 -7 L0 0 Q-7 -5 -5 5Z',nightInk)
   hairline('M-12 -14 Q-6 -18 2 -17 M6 -18 Q17 -19 16 -11','#784737',.8)
  }
  ctx.restore()
@@ -174,6 +178,57 @@ function dance(t){
  cut('M-11 -3 Q0 0 11 -3 L12 3 Q0 6 -12 3Z',burnish)
  ctx.restore()
 }
+// Fixed marks in garment coordinates keep the ink still as the couple sways.
+const kissInks=new Map()
+function brushedCloth(type){
+ if(kissInks.has(type))return kissInks.get(type)
+ const n=432,g=layer(n,n)
+ g.scale(3,3);g.fillStyle=brocade(type);g.fillRect(0,0,144,144)
+ const sheet=g.getImageData(0,0,n,n),src=sheet.data.slice()
+ let seed=539+type
+ const tooth=()=>((seed=seed*16807%2147483647)/2147483647-.5)
+ for(let y=0;y<n;y++){
+  const a=tau*y/n
+  for(let x=0;x<n;x++){
+   const b=tau*x/n
+   const u=x+Math.round(1.85*sin(4*a+sin(6*b))+1.05*sin(13*a+4*b)+.8*cos(31*a-17*b)+tooth()*1.45)
+   const v=y+Math.round(1.65*cos(5*b+sin(7*a))+1.1*cos(11*b+5*a)+.7*sin(32*b+19*a)+tooth()*1.45)
+   const i=4*(y*n+x),j=4*(((v+n)%n)*n+(u+n)%n)
+   const light=tooth()*28+6*sin(13*a+4*b)
+   for(let c=0;c<3;c++)sheet.data[i+c]=src[j+c]+light
+  }
+ }
+ g.putImageData(sheet,0,0)
+ const paint=ctx.createPattern(g.canvas,'repeat')
+ paint.setTransform(new DOMMatrix().scale(1/3))
+ kissInks.set(type,paint)
+ return paint
+}
+function brushCut(path,fill,edge='#341825',weight=.64){
+ if(!kissInks.has(path)){
+  const guide=document.createElementNS('http://www.w3.org/2000/svg','path')
+  guide.setAttribute('d',path)
+  const length=guide.getTotalLength(),steps=Math.ceil(length/1.3)
+  const shape=new Path2D(),strays=new Path2D()
+  const r=length>200?1:.46
+  for(let i=0;i<=steps;i++){
+   const d=length*i/steps,{x,y}=guide.getPointAtLength(d)
+   const u=x+r*(.65*sin(d*.41)+.36*cos(d*1.73)+.16*sin(i*14))
+   const v=y+r*(.66*cos(d*.33)+.3*sin(d*1.9))
+   if(i===0)shape.moveTo(u,v)
+   else shape.lineTo(u,v)
+   if(sin(d*.32)>.15)strays.lineTo(u+r*1.2,v-.6*r)
+   else strays.moveTo(u+r*1.2,v-.6*r)
+  }
+  shape.closePath()
+  kissInks.set(path,{shape,strays})
+ }
+ const {shape,strays}=kissInks.get(path)
+ ctx.save();ctx.fillStyle=fill;ctx.fill(shape)
+ ctx.strokeStyle=edge;ctx.lineWidth=weight*.68;ctx.stroke(shape)
+ ctx.globalAlpha*=.64;ctx.lineWidth=weight*.54;ctx.stroke(strays)
+ ctx.restore()
+}
 function embrace(t){
  const join=smooth((t-.2)/2.1)
  const sway=3.3*sin(1.55*t)*join
@@ -197,26 +252,31 @@ function embrace(t){
  }
  ctx.save();ctx.translate(x,shoulder)
  leanIn(1,1.19,.14+.13*join,'short')
- cut('M-41 171 Q-22 120 -22 99 Q-24 65 -22 19 Q-25 -5 -9 -6 L8 -5 Q25 3 18 44 L23 104 L18 104 L21 170Z',brocade(0),'#391a27',1.6)
- cut('M-12 -7 L3 -12 L16 3 L10 9Z','#492332')
+ brushCut('M-41 171 Q-22 120 -22 99 Q-24 65 -22 19 Q-25 -5 -9 -6 L8 -5 Q25 3 18 44 L23 104 L18 104 L21 170Z',brushedCloth(0),'#391a27',1.6)
+ brushCut('M-12 -7 L3 -12 L16 3 L10 9Z','#492332')
  hairline('M-13 -7 L8 7 L1 11 L13 37','#865043',1.2)
  hairline('M-22 100 Q-7 104 19 100 M-10 107 L-12 168','#623546',.84)
  for(let i=0;i<3;i++)circle(10,42+i*16,1.08,'#b97c50')
  ctx.restore()
  ctx.save();ctx.translate(y,shoulder+14)
  const [headX,headY]=leanIn(-1,1.08,-.28-.08*join,'wave')
- cut('M-19 164 Q-27 118 -14 65 Q-11 43 -18 26 Q-27 2 -6 -7 L10 -6 Q25 0 18 31 Q9 55 20 74 Q39 104 58 163Z',brocade(1),'#59233a',1.35)
+ brushCut('M-19 164 Q-27 118 -14 65 Q-11 43 -18 26 Q-27 2 -6 -7 L10 -6 Q25 0 18 31 Q9 55 20 74 Q39 104 58 163Z',brushedCloth(1),'#59233a',1.35)
  for(let j=0;j<8;j++){
   const u=j/7,px=headX+10+17*sin(u*2),py=headY-15+33*u
-  circle(px,py,3.35,'#e8aa36');circle(px,py,2.45,j%2?'#b6321b':'#ffefad');circle(px,py,1,'#472238')
+  circle(px,py,3.18+.48*sin(j*4),'#e8aa36');circle(px+.38*cos(j),py,2.27+.3*cos(j*3),j%2?'#b6321b':'#ffefad');circle(px,py,1,'#472238')
  }
- cut('M-12 -8 C-7 5 20 4 23 -7 Q20 -14 11 -12Z','#913d36')
+ brushCut('M-12 -8 C-7 5 20 4 23 -7 Q20 -14 11 -12Z','#913d36')
  hairline('M-12 -8 Q9 5 23 -7','#dd8a52')
  hairline('M-11 65 Q0 68 16 65 M1 70 Q-9 128 -16 155 M9 69 Q12 133 23 156','#97554b',.9)
  ctx.restore()
  const fold=smooth((t-.56)/1.68)
  arm(y+8,shoulder+20,y-20,shoulder+24-13*fold,x+24-26*fold,shoulder+37-30*fold,-2.9,1.14,'#3a1e31')
  arm(x-9,shoulder+12,x+4,shoulder+58-14*join,y-11+18*join,shoulder+56-14*join,-.45,1.31,'#201524')
+ ctx.save()
+ ctx.translate(x-9,shoulder+12)
+ ctx.rotate(Math.atan2(46-14*join,13))
+ hairline('M1 -7 Q7 -8 14 -6 M9 -5 Q19 -6 28 -4 M17 6 L24 4.5 M26 5 L31 4','#b1734d99',.62)
+ ctx.restore()
  const cuff=y-11+18*join
  for(let j=0;j<3;j++){
   const u=j*.2+.21
