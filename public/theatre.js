@@ -352,6 +352,47 @@ function shadows(scene,t){
  ctx.drawImage(stageInk.canvas,-126,-324,252,325)
  ctx.restore()
 }
+const kissPainting=new Image()
+kissPainting.src='midnight-kiss.svg'
+function watercolorKiss(t){
+ ctx.save();ctx.translate(-180,-225)
+ ctx.drawImage(kissPainting,0,0,360,450)
+ if(!reduce){
+  // Glints follow the gold leaf on the window and embroidered silk.
+  ctx.save();ctx.globalCompositeOperation='lighter'
+  for(const [i,[x,y]] of [[76,57],[181,22],[194,86],[106,116],[90,144],[103,196],[141,190],[172,216],[141,250],[196,261],[176,306],[216,356],[98,353],[59,408],[156,398],[228,211]].entries()){
+   const light=Math.max(0,sin(t*1.56+i*7.2))**8
+   if(light>.02)gleam(ctx,x,y,2.7,'#ffcb56',light*.84)
+  }
+  for(const [x,y,delay,r] of [[291,37,0,32],[261,94,2.2,19],[314,108,3.8,14]]){
+   const age=(t+5.6-delay)%5.6
+   if(age>2.5)continue
+   const u=age/2.5
+   haze(ctx,x,y,r*.84,'#ffc376',.5*Math.exp(-age*4))
+   for(let j=0;j<28;j++){
+    const a=j*2.4,R=r*(.82+.18*sin(j*13))
+    for(let k=0;k<6;k++){
+     const v=u-k*.014
+     if(v<=0)continue
+     const span=R*(1-Math.exp(-6*v))
+     ctx.globalAlpha=.83*(1-u)*(1-k/6)
+     circle(x+span*cos(a)-3*v*v,y+span*sin(a)+r*.7*v*v,.76-k*.084,j%3?'#ffcf6c':'#fff6dc')
+    }
+   }
+   ctx.globalAlpha=1
+  }
+  ctx.restore()
+  for(let j=0;j<9;j++){
+   const u=(t*.085+j*.618)%1
+   ctx.save();ctx.translate((j%2?36:296)+24*sin(u*7+j),450*u)
+   ctx.rotate(j+u*8);ctx.scale(.45+.4*cos(u*11+j),.85)
+   ctx.globalAlpha*=.76*sin(pi*u)
+   silk('M0 0 Q-5 -3 -1 -9 Q5 -6 0 0',j%3?'#e84a31':'#ffbd41')
+   ctx.restore()
+  }
+ }
+ ctx.restore()
+}
 function tinyStory(now,scene=story){
  const age=now-scene.birth
  const f=reduce?1:smooth(age/.64)*(scene.exit?1-smooth((now-scene.exit)/.35):1)
@@ -368,6 +409,9 @@ function tinyStory(now,scene=story){
  ctx.lineJoin='round';ctx.lineCap='round'
  ctx.globalAlpha=f
  ctx.beginPath();ctx.rect(-180,-225,360,450);ctx.clip()
+ if(scene.scene===1&&kissPainting.complete&&kissPainting.naturalWidth){
+  watercolorKiss(t)
+ }else{
  roomGround(i,t)
  ctx.save()
  const base=cat?[146,164,181][i]:[151,180,225][i]
@@ -382,6 +426,7 @@ function tinyStory(now,scene=story){
  shadows(scene,t)
  ctx.restore()
  roomFront(i,t)
+ }
  ctx.strokeStyle='#ffe6a69e';ctx.lineWidth=.8;ctx.strokeRect(-179,-224,358,448)
  ctx.restore()
 }
