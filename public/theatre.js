@@ -11,32 +11,9 @@ function hairline(path,color=burnish,weight=.65){
  ctx.lineCap='round';ctx.strokeStyle=color;ctx.lineWidth=weight
  ctx.stroke(new Path2D(path))
 }
-function kissExpression({lid,smile,kiss},wave){
- const skin=wash(-5,10,14,-4,'#261529',wave?'#542236':'#391b30','#9b493b')
- const corner=7.5-2.2*smile
- const mouth=7.7+2.3*kiss-1.1*smile
- const lip=12.05+.8*kiss
- cut(`M-9 24 Q-4 14 -9 7 C-21 -6 -10 -22 4 -17 Q14 -15 12 -6 Q11 -3 15 1.8 Q16 3.1 12.2 3.6 Q11.6 5 12.2 5.8 Q${lip+.6} 6.4 ${lip} 7 Q${lip+.4} 8.5 11 9 Q11.2 14 5 13 Q0 13 6 24Z`,skin)
- oval(4,2-smile,4.1,2.4,'#d949423b',-.25)
- const open=1-lid,high=-2.1-3.9*open+.35*smile
- hairline(`M4 -7 Q7 ${-9.7+.8*lid} 10.7 -7.3`,'#ac6350',wave?.76:1.1)
- if(open>.03){
-  ctx.save();ctx.globalAlpha*=open
-  oval(8.3,-3.8,2.35,open*.95,'#ffe4bc')
-  oval(9,-3.8+(wave?-.12:.16),1,open*1.08,'#301725')
-  ctx.restore()
- }
- hairline(`M5 -3.9 Q8.2 ${high} 11 -3.9`,'#f2b36d',.66)
- if(wave)hairline(`M6 ${-3.65-.55*open} Q5 -3.65 4.2 -4.65`,'#341928',.54)
- hairline('M12 -3 Q13 0 15 2 Q15.5 3 12 3.6','#995039',.52)
- cut(`M${mouth} ${corner} Q10.8 6.4 12 5.9 L${lip} 7 Q11.7 9.8 ${mouth} ${corner}`,wave?'#b03940':'#a04b3b')
- hairline(`M${mouth} ${corner} Q10 7.8 ${lip} 7`,'#662632',.64)
-}
 function profile(x,y,side,scale,angle,style,closed=false){
  ctx.save();ctx.translate(x,y);ctx.scale(side*scale,scale);ctx.rotate(angle)
  const hair=style==='bun'||style==='wave'
- if(typeof closed==="object")kissExpression(closed,hair)
- else{
  // Forehead, lashes, bridge of the nose, lips and chin.
  cut('M-9 23 Q-5 12 -9 7 C-22 -6 -10 -23 4 -17 Q14 -15 13 -6 L12 -4 Q12 -2 16 2 Q17 3 13 4 L13 6 L12 7 L13 8 L11.6 9 Q12 15 5 13 L2 13 Q-1 18 6 24Z',velvet)
  hairline('M13 -8 Q13 -6 12 -4 Q12 -2 16 2 L13 4 M11 11 Q10 14 4 13','#cf8c66',.52)
@@ -52,24 +29,19 @@ function profile(x,y,side,scale,angle,style,closed=false){
   cut('M5.8 -3.6 Q7.8 -5.2 10.2 -4.8 Q12.2 -4.3 14.6 -5.6 Q13 -3.8 10.6 -4 Q8.4 -4.5 5.8 -3.6',nightInk)
   if(hair)hairline('M11 -4.3 Q12.9 -4.2 13.8 -4.8 M10 -4.5 Q12 -4.7 13 -5.8',nightInk,.33)
  }
- }
- const outlineHair=typeof closed==='object'?brushCut:cut
- if(typeof closed==='object'){
-  hairline(hair?'M-14 -12 Q-28 1 -20 14 Q-17 23 -22 29 M7 -14 Q14 -11 14 -6':'M-16 -6 Q-16 -19 -3 -19 M4 -19 Q17 -19 18 -10','#41212a',.55)
- }
  if(hair){
-  if(style==='wave')outlineHair('M-11 -14 C-24 -8 -16 5 -23 14 C-32 31 -12 46 -29 60 Q-11 53 -5 24 L0 9Z',nightInk)
+  if(style==='wave')cut('M-11 -14 C-24 -8 -16 5 -23 14 C-32 31 -12 46 -29 60 Q-11 53 -5 24 L0 9Z',nightInk)
   else{
    oval(-12,-15,9.5,8.5,nightInk,-.51)
    hairline('M-20 -12 Q-22 -24 -10 -23 M-18 -17 Q-10 -4 -8 -18','#8e503e',.7)
-   outlineHair('M-14 -9 C-25 5 -10 6 -20 16 Q-13 14 -14 6Z',nightInk)
+   cut('M-14 -9 C-25 5 -10 6 -20 16 Q-13 14 -14 6Z',nightInk)
   }
-  outlineHair('M-9 12 C-21 5 -19 -11 -10 -16 C-3 -23 10 -22 15 -10 Q7 -11 4 -6 Q-1 -2 -2 6 Q-5 6 -9 12Z',nightInk)
+  cut('M-9 12 C-21 5 -19 -11 -10 -16 C-3 -23 10 -22 15 -10 Q7 -11 4 -6 Q-1 -2 -2 6 Q-5 6 -9 12Z',nightInk)
   hairline('M-13 5 Q-17 -9 -5 -15 M-11 7 Q-10 -4 1 -9 M1 -19 Q9 -18 13 -13','#724034')
   circle(-2,5,1.25,burnish)
   stroke([[-2,6],[-2,10]],'#dc9848',.62);circle(-2,10.4,.94,'#ffe796')
  }else{
-  outlineHair('M-9 12 Q-17 7 -16 -6 L-18 -4 Q-19 -10 -13 -14 L-16 -16 Q-10 -20 -6 -18 L-6 -21 C3 -17 11 -24 16 -14 Q20 -10 14 -8 L8 -11 Q11 -7 1 -7 L0 0 Q-7 -5 -5 5Z',nightInk)
+  cut('M-9 12 Q-17 7 -16 -6 L-18 -4 Q-19 -10 -13 -14 L-16 -16 Q-10 -20 -6 -18 L-6 -21 C3 -17 11 -24 16 -14 Q20 -10 14 -8 L8 -11 Q11 -7 1 -7 L0 0 Q-7 -5 -5 5Z',nightInk)
   hairline('M-12 -14 Q-6 -18 2 -17 M6 -18 Q17 -19 16 -11','#784737',.8)
  }
  ctx.restore()
@@ -178,112 +150,104 @@ function dance(t){
  cut('M-11 -3 Q0 0 11 -3 L12 3 Q0 6 -12 3Z',burnish)
  ctx.restore()
 }
-// Fixed marks in garment coordinates keep the ink still as the couple sways.
-const kissInks=new Map()
-function brushedCloth(type){
- if(kissInks.has(type))return kissInks.get(type)
- const n=432,g=layer(n,n)
- g.scale(3,3);g.fillStyle=brocade(type);g.fillRect(0,0,144,144)
- const sheet=g.getImageData(0,0,n,n),src=sheet.data.slice()
- let seed=539+type
- const tooth=()=>((seed=seed*16807%2147483647)/2147483647-.5)
- for(let y=0;y<n;y++){
-  const a=tau*y/n
-  for(let x=0;x<n;x++){
-   const b=tau*x/n
-   const u=x+Math.round(1.85*sin(4*a+sin(6*b))+1.05*sin(13*a+4*b)+.8*cos(31*a-17*b)+tooth()*1.45)
-   const v=y+Math.round(1.65*cos(5*b+sin(7*a))+1.1*cos(11*b+5*a)+.7*sin(32*b+19*a)+tooth()*1.45)
-   const i=4*(y*n+x),j=4*(((v+n)%n)*n+(u+n)%n)
-   const light=tooth()*18+6*sin(13*a+4*b)
-   for(let c=0;c<3;c++)sheet.data[i+c]=src[j+c]+light
-  }
- }
- g.putImageData(sheet,0,0)
- const paint=ctx.createPattern(g.canvas,'repeat')
- paint.setTransform(new DOMMatrix().scale(1/3))
- kissInks.set(type,paint)
- return paint
+// Undertow. The couple pivots at the waist. Both faces are drawn from
+// the point where their lips meet, with the necks tucked behind the clothes.
+function undertowPose(t){
+ const beat=t%9
+ const part=1-smooth((beat-.35)/2.1)+smooth((beat-5.1)/2.6)
+ return {part,angle:.064*part+.019*sin(t*1.34),rise:-12*part+3*sin(1.34*t-.6)}
 }
-function brushCut(path,fill,edge='#341825',weight=.64){
- if(!kissInks.has(path)){
-  const guide=document.createElementNS('http://www.w3.org/2000/svg','path')
-  guide.setAttribute('d',path)
-  const length=guide.getTotalLength(),steps=Math.ceil(length/1.3)
-  const shape=new Path2D(),strays=new Path2D()
-  const r=length>200?1:.46
-  for(let i=0;i<=steps;i++){
-   const d=length*i/steps,{x,y}=guide.getPointAtLength(d)
-   const u=x+r*(.65*sin(d*.41)+.36*cos(d*1.73)+.16*sin(i*14))
-   const v=y+r*(.66*cos(d*.33)+.3*sin(d*1.9))
-   if(i===0)shape.moveTo(u,v)
-   else shape.lineTo(u,v)
-   if(sin(d*.32)>.15)strays.lineTo(u+r*1.2,v-.6*r)
-   else strays.moveTo(u+r*1.2,v-.6*r)
-  }
-  shape.closePath()
-  kissInks.set(path,{shape,strays})
- }
- const {shape,strays}=kissInks.get(path)
- ctx.save();ctx.fillStyle=fill;ctx.fill(shape)
- ctx.strokeStyle=edge;ctx.lineWidth=weight*.68;ctx.stroke(shape)
- ctx.globalAlpha*=.64;ctx.lineWidth=weight*.54;ctx.stroke(strays)
+function lovers(t,part){
+ const plum='#30172e',ink='#211429',gold='#ffbf56'
+ const wind=sin(1.46*t-.35)
+ // Back of his jacket, and the far arm supporting her shoulders.
+ silk('M294 222 Q391 177 441 276 Q481 351 484 475 L453 653 L290 613 L329 424 L262 328Z',wash(336,264,436,510,'#5d2037',ink,'#481736'))
+ silk('M314 256 C265 299 255 318 186 314 C176 330 196 373 251 379 L344 388Z',ink)
+ ctx.save()
+ ctx.translate(286,241);ctx.rotate(.115*part);ctx.translate(-286,-241-7*part)
+ silk('M184 203 Q192 220 187 237 Q186 242 195 242 Q201 246 203 255 Q205 259 210 256 L210 262 Q208 265 212 267 Q214 272 220 271 C235 297 247 263 266 261 Q290 268 321 308 L369 221 Q299 228 281 183Z',wash(197,260,275,200,'#492035',ink,plum))
+ silk('M201 225 Q180 221 179 202 Q170 211 164 195 Q174 202 179 190 C190 173 217 145 252 160 Q250 154 241 152 Q252 150 259 160 Q268 153 277 160 Q268 157 266 163 C295 174 281 204 308 216 Q287 216 281 241 Q264 227 244 231 C248 215 230 211 225 223 L218 197 Q210 217 189 215Z',ink)
+ hairline('M169 205 Q183 213 196 195 M180 183 Q214 149 238 158 M191 217 Q212 216 218 197 Q221 213 227 217','#8c4340',1.3)
+ hairline('M194 235 Q199 239 209 232 M195 226 Q203 220 212 223','#a85844',1.4)
+ hairline('M211 266 Q215 267 219 265','#d4684c',1.8)
  ctx.restore()
+ silk('M306 214 Q337 222 379 217 C338 253 420 296 472 365 L433 428 Q354 426 278 326 Q312 306 306 214',wash(339,225,441,396,'#ffb835','#ef651b','#a52426'))
+ silk('M304 217 Q319 275 343 302 L306 287Z','#b44122')
+ // A short seam of uneven tesserae, with one lapis accent.
+ const foil=wash(328,232,366,308,'#fff5ad','#efa42d','#fff093','#db7d20')
+ silk('M331 238 L347 234 L350 252 L334 255Z M345 272 L357 268 L364 280 L350 284Z M365 287 L375 296 L366 305 L357 293Z',foil)
+ silk('M338 258 L346 255 L349 265 L341 267Z','#542237')
+ silk('M351 255 L358 254 L360 263 L353 264Z','#19605a')
+ // Loose strands follow the dip a little later than her head.
+ ctx.save()
+ ctx.translate(235,316);ctx.rotate(-.1*part);ctx.translate(-235,-316+5*part)
+ ctx.save();ctx.translate(140,286);ctx.rotate(.044*wind);ctx.translate(-140,-286)
+ silk('M164 271 C136 224 111 259 104 282 C94 313 32 297 14 348 C-8 412 40 464 82 466 C36 410 166 438 179 358 Q193 336 164 271Z',wash(24,339,166,417,ink,'#371930','#59213a'))
+ silk(`M118 267 C108 340 13 305 ${21+7*wind} 399 C29 345 151 366 146 280Z`,'#492038')
+ hairline(`M136 254 C96 347 14 314 26 ${417+9*wind} M141 272 C189 379 37 349 ${67+9*wind} 444 M159 324 C164 390 69 383 85 ${420+4*wind}`,'#c26b47',1.55)
+ hairline('M105 269 C94 322 35 284 8 359 M172 351 C156 422 72 391 89 454','#582139',1.8)
+ ctx.restore()
+ silk('M126 263 C157 233 177 273 202 255 Q207 253 205 262 L210 262 Q213 263 212 267 Q218 267 217 273 C235 277 210 294 217 306 Q224 320 260 325 L235 370 C195 325 154 356 129 313 Q110 285 126 263',wash(149,304,217,277,ink,plum,'#492036'))
+ silk('M117 296 Q103 270 135 250 C138 280 159 294 172 298 Q148 303 166 324 L145 346Z',plum)
+ hairline('M135 251 Q137 281 167 297 M177 264 Q181 272 190 271 M185 269 Q182 269 179 266','#ac5944',1.45)
+ hairline('M212 267 Q208 271 203 271','#ec7547',1.8)
+ circle(175,313,5.4,gold);circle(174,312,2.7,'#ffe09a')
+ ctx.restore()
+ // The bodice and skirt share the same outer curve.
+ silk('M224 315 C286 325 361 387 358 459 C348 656 158 647 -50 892 L-60 697 C141 604 359 599 288 438 C264 394 170 400 224 315',wash(206,338,328,548,'#fc4b2b','#9b102c','#d01928'))
+ silk('M221 321 Q301 335 345 453 C322 411 223 398 221 321',wash(231,322,315,418,'#93112e','#520f2d','#d5262a'))
+ // Raised arm arcs over his shoulder, relaxed fingers trailing past it.
+ silk('M216 330 C242 298 273 261 297 235 Q346 183 387 151 L420 135 Q428 135 454 146 Q461 151 452 150 L430 144 Q439 148 451 158 Q452 162 445 159 L425 148 Q434 153 442 163 Q442 167 435 163 L419 152 L407 155 Q428 163 420 166 Q410 162 401 164 Q392 166 385 164 C333 206 315 276 250 348 C229 373 203 355 216 330',wash(214,340,395,153,'#421b32',ink,plum))
+ hairline('M223 358 Q202 348 222 323 M349 190 Q351 194 355 196','#d48143',1.9)
+ // The near arm cradles the waist. Thumb and fingertips overlap the sash.
+ silk('M370 218 C410 201 452 281 478 324 Q502 362 473 384 C426 413 384 432 341 461 L311 471 Q302 469 310 463 Q298 464 306 456 Q296 455 305 448 Q301 443 311 437 L326 429 Q303 431 305 424 Q318 417 340 416 C375 394 391 371 420 353 C390 325 333 244 370 218',wash(359,226,414,406,'#351931',ink,'#321631'))
+ hairline('M308 448 L324 440 M309 456 L327 448 M311 463 L329 456','#63303a',1.4)
+ hairline('M349 411 Q362 420 366 444','#e4a64e',3.2)
+ hairline('M355 406 Q370 416 373 439','#ffe6a2',1.3)
 }
 function embrace(t){
- const join=smooth((t-.2)/2.1)
- const sway=3.3*sin(1.55*t)*join
- const x=-39+14.8*join+sway,y=35-12.4*join+sway
- const shoulder=-167+1.6*sin(t*1.7)
- oval(0,-1,67,5,'#8a4b4077')
- // Meet at a shared lip position, then ease apart while holding hands.
- const kiss=smooth((t-1.38)/1.12)*(1-smooth((t-4.15)/1.3))
- function leanIn(side,scale,angle,style){
-  const time=t+(side===1?0:.15)
-  const blink=1-smooth(Math.abs((time+(side===1?2.8:2.23))%(side===1?4.7:5.1)-3.45)/.16)
-  const lid=Math.max(blink,smooth((time-1.57)/.51)*(1-smooth((time-4.64)/.57)))
-  const smile=(1-kiss)*(.37+.18*sin(time*2)+.46*smooth((time-4.45)/.92))
-  const a=blend(angle+.046*sin(time*1.81)*side,side===1?.31:-.51,kiss)
-  const dx=side*scale*(12.6*cos(a)-7*sin(a))
-  const dy=scale*(12.6*sin(a)+7*cos(a))
-  const hx=blend(side*(3+3*join),sway-1-(side===1?x:y)-dx,kiss)
-  const hy=blend(-25+3*join,-9-(side===1?0:14)-dy,kiss)
-  profile(hx,hy,side,scale,a,style,{lid,smile,kiss})
-  return [hx,hy]
+ // 648 x 810 artwork, fitted edge-to-edge to the shared window.
+ ctx.save();ctx.scale(252/648,252/648);ctx.translate(-324,-810)
+ const {angle,rise,part}=undertowPose(t)
+ const wave=sin(t*.91),drift=cos(t*1.13)
+ ctx.fillStyle=wash(315,0,370,695,'#ffae70','#ffdab0','#ffde96','#ec8151')
+ ctx.fillRect(-1,-2,650,815)
+ silk(`M-2 185 C58 ${84+13*wave} 145 147 246 -4 H-2Z`,wash(46,0,138,133,'#ff6041','#ff9858','#ffcc92'))
+ silk('M-2 112 Q42 64 161 -2 H-2Z','#e73d2dbb')
+ silk(`M279 56 C399 -6 689 143 529 ${406+17*wave} L657 438 V-6 H442 Q362 -7 279 56`,wash(423,16,562,390,'#e02e20','#fd7040','#ffc367'))
+ silk(`M308 42 C509 -72 714 196 514 ${431+16*drift} C656 210 531 28 308 42`,wash(448,0,571,347,'#a9162b','#ef3721','#ff9640'))
+ silk('M449 -3 Q616 41 654 186 V-3Z','#e73c28')
+ // Gold leaf turns edge-on as it falls. Keep the space between faces clear.
+ for(let j=0;j<14;j++){
+  const v=(t*.052+j*.618)%1
+  const x=(j%2?533:76)+61*sin(j*31+v*5)
+  ctx.save();ctx.translate(x,680*v-15);ctx.rotate(6*v+j)
+  ctx.scale(.13+.87*Math.abs(sin(t*1.5+j)),.55+.55*(j%3))
+  silk('M-5 -6 L4 -7 L6 4 L-4 6Z',j%3?'#fff7b6':'#ef9c23')
+  ctx.restore()
  }
- ctx.save();ctx.translate(x,shoulder)
- leanIn(1,1.19,.14+.13*join,'short')
- brushCut('M-41 171 Q-22 120 -22 99 Q-24 65 -22 19 Q-25 -5 -9 -6 L8 -5 Q25 3 18 44 L23 104 L18 104 L21 170Z',brushedCloth(0),'#391a27',1.6)
- brushCut('M-12 -7 L3 -12 L16 3 L10 9Z','#492332')
- hairline('M-13 -7 L8 7 L1 11 L13 37','#865043',1.2)
- hairline('M-22 100 Q-7 104 19 100 M-10 107 L-12 168','#623546',.84)
- for(let i=0;i<3;i++)circle(10,42+i*16,1.08,'#b97c50')
- ctx.restore()
- ctx.save();ctx.translate(y,shoulder+14)
- const [headX,headY]=leanIn(-1,1.08,-.28-.08*join,'wave')
- brushCut('M-19 164 Q-27 118 -14 65 Q-11 43 -18 26 Q-27 2 -6 -7 L10 -6 Q25 0 18 31 Q9 55 20 74 Q39 104 58 163Z',brushedCloth(1),'#59233a',1.35)
- for(let j=0;j<8;j++){
-  const u=j/7,px=headX+10+17*sin(u*2),py=headY-15+33*u
-  circle(px,py,3.18+.48*sin(j*4),'#e8aa36');circle(px+.38*cos(j),py,2.27+.3*cos(j*3),j%2?'#b6321b':'#ffefad');circle(px,py,1,'#472238')
- }
- brushCut('M-12 -8 C-7 5 20 4 23 -7 Q20 -14 11 -12Z','#913d36')
- hairline('M-12 -8 Q9 5 23 -7','#dd8a52')
- hairline('M-11 65 Q0 68 16 65 M1 70 Q-9 128 -16 155 M9 69 Q12 133 23 156','#97554b',.9)
- ctx.restore()
- const fold=smooth((t-.56)/1.68)
- arm(y+8,shoulder+20,y-20,shoulder+24-13*fold,x+24-26*fold,shoulder+37-30*fold,-2.9,1.14,'#3a1e31')
- arm(x-9,shoulder+12,x+4,shoulder+58-14*join,y-11+18*join,shoulder+56-14*join,-.45,1.31,'#201524')
  ctx.save()
- ctx.translate(x-9,shoulder+12)
- ctx.rotate(Math.atan2(46-14*join,13))
- hairline('M1 -7 Q7 -8 14 -6 M9 -5 Q19 -6 28 -4 M17 6 L24 4.5 M26 5 L31 4','#b1734d99',.62)
+ ctx.translate(345,446+rise);ctx.rotate(angle);ctx.translate(-345,-446)
+ lovers(t,part)
  ctx.restore()
- const cuff=y-11+18*join
- for(let j=0;j<3;j++){
-  const u=j*.2+.21
-  const px=blend(x+4,cuff,u),py=shoulder+58-14*join-2*u
-  circle(px,py,1.7,'#edb85d')
+ // Long independent folds cross behind and in front of the hem.
+ silk(`M-4 550 C123 ${617+13*drift} 223 534 257 501 Q232 598 -4 673Z`,'#ffbd77')
+ silk(`M-4 685 C122 ${576+12*wave} 306 596 348 467 C345 608 105 669 67 816 H-4Z`,wash(172,541,221,760,'#8f1028','#d02227','#ff5831'))
+ silk(`M-4 799 C87 663 334 612 334 480 C394 652 563 ${248+24*wave} 652 193 L655 819 H-4Z`,wash(311,448,449,757,'#90132a','#e52e23','#9a132c'))
+ silk(`M38 817 C106 ${642+17*wave} 451 631 490 427 C467 650 176 692 165 817Z`,wash(180,668,351,772,'#fc5e36','#ff9a3d','#ff612b'))
+ silk(`M98 817 C268 ${631+25*drift} 460 723 550 481 Q614 319 655 309 V817Z`,wash(448,492,564,792,'#af152d','#f54228','#b61129'))
+ silk(`M243 815 C317 ${675+11*drift} 560 767 655 485 Q566 716 450 815Z`,wash(345,742,650,556,'#f35930','#ff9641','#de2724'))
+ hairline(`M-1 759 C124 621 259 ${644+8*wave} 330 520`,'#fd9744',1.7)
+ // A single broken trail of gilt follows the sweep of the dress.
+ for(let j=0;j<9;j++){
+  const v=j/8
+  ctx.save();ctx.translate(125+212*v,747-109*v-26*v*v+9*wave)
+  ctx.rotate(-.52+.22*sin(j*9));ctx.scale(.8+.32*cos(9*j),1)
+  silk('M-6 -8 L5 -9 L7 7 L-5 6Z',j===4?'#531430':wash(-4,-7,4,7,'#ffdb65','#fff1a1','#e68b2a'))
+  if(j%3===0)circle(1,0,3,'#9b291f')
+  ctx.restore()
  }
- hairline('M'+(x-18)+' '+(shoulder+13)+' Q'+(x-11)+' '+(shoulder+53)+' '+(x+5)+' '+(shoulder+56-4*join),'#895242')
+ ctx.restore()
 }
 function reachStars(t){
  t=t%8.5
@@ -344,6 +308,7 @@ function shadows(scene,t){
   miniatures[scene.scene](t,scene)
   ctx.save()
   ctx.globalCompositeOperation='source-atop'
+  if(scene.scene===1)ctx.globalAlpha*=.55
   ctx.fillStyle=grain;ctx.fillRect(-126,-324,252,325)
   ctx.restore()
  }finally{ctx=panel}
@@ -368,8 +333,9 @@ function tinyStory(now,scene=story){
  ctx.lineJoin='round';ctx.lineCap='round'
  ctx.globalAlpha=f
  ctx.beginPath();ctx.rect(-180,-225,360,450);ctx.clip()
- roomGround(i,t)
- if(i===1){
+ const kiss=scene.scene===1
+ if(!kiss)roomGround(i,t)
+ if(i===1&&!kiss){
   const halo=ctx.createRadialGradient(0,-47,8,0,-30,177)
   halo.addColorStop(0,'#fff6be')
   halo.addColorStop(.62,'#ffcf65dc')
@@ -377,8 +343,8 @@ function tinyStory(now,scene=story){
   ctx.fillStyle=halo;ctx.fillRect(-180,-225,360,450)
  }
  ctx.save()
- const base=cat?[146,164,181][i]:[151,180,225][i]
- const zoom=cat?1.56:[1.17,1.39,1.29][i]
+ const base=cat?[146,164,181][i]:[151,225,225][i]
+ const zoom=cat?1.56:[1.17,360/252,1.29][i]
  ctx.translate(0,base);ctx.scale(zoom,zoom)
  if(cat){
   scene.catMap=ctx.getTransform().inverse()
@@ -388,8 +354,8 @@ function tinyStory(now,scene=story){
  }
  shadows(scene,t)
  ctx.restore()
- roomFront(i,t)
- if(i===1){
+ if(!kiss)roomFront(i,t)
+ if(i===1&&!kiss){
   for(const dir of [-1,1]){
    ctx.save();ctx.scale(dir,1)
    ctx.translate(0,3*sin(.76*t+dir))
