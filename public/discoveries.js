@@ -1,7 +1,7 @@
 // The fox and windows share the sky's touch surface. Only a short tap
 // opens a scene, so a drawing can still cross any roof or window.
 let departing=null,foxTaps=0,foxStart=-100,roseAt=-100,story=null,lastStory=-1
-const stories=['A dance for one','A midnight embrace','A little closer to the stars','A visitor at the sill']
+const stories=['A dance for one','Midnight Kiss','A little closer to the stars','A visitor at the sill']
 const lit=i=>started && progress>.235+.14*i+.048
 function discover(x,y){
  const s=stage.size
