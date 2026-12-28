@@ -63,130 +63,245 @@ function catFace(t,pet,voice,gaze,vertical,blink){
  cut('M-2.7 -1.9 Q-1 -3 2.6 -1.9 Q2.7 -.4 0 .88 Q-2 -.4 -2.7 -1.9Z','#d9837d','#381f31',.54)
  ctx.restore()
 }
-// A point on each swat is shared by the star and the paw that bats it.
-// The short outbound curves give each hit a quick, light recoil.
-const kittenFlight=[
- [0,42,-131], [.76,68,-105], [1.48,44,-85], [1.69,65,-127],
- [2.17,-19,-137], [2.73,-43,-82], [2.94,-69,-124],
- [3.64,23,-187], [4.16,68,-196], [4.49,62,-174],
- [4.76,86,-133], [5.21,70,-24], [5.48,32,-41], [6.05,-19,-18],
- [6.35,-66,-55], [6.86,-53,-96], [7.42,-24,-66], [7.62,-6,-98],
- [8.03,3,-57], [8.26,-36,-90], [8.64,-42,-62], [8.95,-68,-116],
- [9.55,-44,-149], [10.34,21,-122], [10.96,4,-74], [11.24,29,-110],
- [12,42,-131]
-]
-function kittenStar(q){
- const keys=kittenFlight
- let j=1
- while(j<keys.length-1&&q>keys[j][0])j++
- const a=keys[j-1],b=keys[j],dt=b[0]-a[0],u=(q-a[0])/dt
- const prev=keys[j-2]||keys[keys.length-2],next=keys[j+1]||keys[1]
- function coord(k){
-  const start=(b[k]-prev[k])/(b[0]-prev[0]+(j===1?12:0))
-  const end=(next[k]-a[k])/(next[0]-a[0]+(j===keys.length-1?12:0))
-  return blend(a[k],b[k],smooth(u))+dt*u*(1-u)*((1-u)*start-u*end)
+// Plan one encounter at a time. The next one inherits the landing spot
+// and the star's last position. Nothing is sampled in the middle of a pose.
+const kittenSize=.86
+function kittenPlan(last){
+ const pick=(a,b)=>a+Math.random()*(b-a)
+ const x=last?.endX??-16
+ const choices=last?['left','right','jump','roll','scoop','nose']:['left','right','jump','scoop']
+ const pool=choices.filter(k=>k!==last?.kind&&k!==last?.previous)
+ const kind=pool[Math.floor(Math.random()*pool.length)]
+ const wait=last?pick(.16,1.08):pick(.05,.36)
+ const side=kind==='left'?-1:kind==='right'||kind==='scoop'?1:Math.random()<.5?-1:1
+ const dir=x<-17?1:x>1?-1:side
+ const endX=kind==='jump'?Math.max(-34,Math.min(16,x+dir*pick(24,39))):x
+ const height=pick(64,108)
+ const duration=({jump:2.32,roll:3.9,scoop:1.83,nose:1.74})[kind]||1.52
+ const start=last?.finish||[48,-135]
+ const finish=[pick(41,90)*(Math.random()<.5?-1:1),pick(-165,-108)]
+ const keys=[[0,...start]],hits=[]
+ function hit(time,px,py,paw){
+  keys.push([wait+time,px,py])
+  hits.push({time,x:px,y:py,paw})
  }
- return [coord(1),coord(2)]
+ if(kind==='jump'){
+  keys.push([wait+.68,x+dir*52,-140-height*.65])
+  hit(1.14,(x+endX)/2+16+dir*46,-height-89,dir)
+  keys.push([wait+1.56,endX+dir*64,-117])
+ }else if(kind==='roll'){
+  keys.push([wait+.71,x-61,-41])
+  hit(1.43,x-15,-66,-1)
+  keys.push([wait+1.77,x-14,-112])
+  hit(2.12,x+5,-64,1)
+  keys.push([wait+2.45,x-40,-98])
+  hit(2.78,x-23,-63,-1)
+  keys.push([wait+3.17,x-81,-111])
+ }else if(kind==='nose'){
+  hit(.97,x+19,-74,0)
+ }else if(kind==='scoop'){
+  keys.push([wait+.4,x+85,-58])
+  hit(1.02,x+pick(66,78),-13,1)
+ }else{
+  keys.push([wait+.42,x+16+side*pick(50,76),pick(-136,-106)])
+  hit(.91,x+16+side*pick(37,45),pick(-91,-71),side)
+ }
+ keys.push([wait+duration,...finish])
+ return {kind,previous:last?.kind,x,endX,height,keys,hits,finish,wait,duration,speed:pick(.86,1.13)}
+}
+function kittenStar(plan,time){
+ const keys=plan.keys
+ let j=1
+ while(j<keys.length-1&&time>keys[j][0])j++
+ const [t,x,y]=keys[j-1],[end,a,b]=keys[j]
+ const u=clamp((time-t)/(end-t))
+ // Accelerate away from a paw, then float into the next turn.
+ const bat=plan.hits.some(h=>plan.wait+h.time===t)
+ const f=bat?1-(1-u)**2:smooth(u)
+ return [blend(x,a,f)+sin(f*pi)**2*(j%2?9:-9),blend(y,b,f)-sin(f*pi)**2*8]
 }
 function visitor(t,scene){
  const now=clock(),age=now-(scene.lastPat??-100),call=now-(scene.call??-100)
  const pet=reduce?0:smooth((now-(scene.petStart??-100))/.19)*(1-smooth((age-.49)/.84))
  const voice=reduce?0:smooth((call-.05)/.16)*(1-smooth((call-.42)/.48))
- const q=reduce?0:Math.max(0,t-1.25)%12
+ if(!scene.plan||t<scene.planStart-1.32){
+  scene.plan=kittenPlan()
+  scene.planStart=1.32
+ }
+ let plan=scene.plan
+ if(!reduce&&t>=scene.planStart+(plan.wait+plan.duration)/plan.speed){
+  scene.planStart=t
+  plan=scene.plan=kittenPlan(plan)
+ }
+ const time=reduce?0:Math.max(0,t-scene.planStart)*plan.speed
+ const q=time-plan.wait
  const pulse=(a,b,c)=>smooth((q-a)/(b-a))*(1-smooth((q-b)/(c-b)))
- const v=clamp((t-.35)/.68),entry=sin(pi*v)
- const u=clamp((q-4.05)/.88),air=4*u*(1-u)
- const coil=pulse(3.38,3.94,4.12),land=pulse(4.84,5.02,5.42)+sin(pi*smooth((t-1)/.28))
- const down=smooth((q-6.07)/.99)*(1-smooth((q-8.81)/1.04))
- const lean=pulse(5.37,6.02,6.54),shake=pulse(9.74,10.04,10.42)
- const left=pulse(2.26,2.73,3.16),right=pulse(.87,1.48,1.97)
- const pop=pulse(10.87,10.98,11.18)
- // A tap brings the spark back within reach. Blend with the ongoing
- // chase so a tap never restarts a jump or cuts a roll short.
+ const jump=plan.kind==='jump',roll=plan.kind==='roll'
+ const v=clamp((t-.31)/.73),entry=sin(pi*v)
+ const u=jump?clamp((q-.71)/.86):0,air=4*u*(1-u)
+ const coil=jump?pulse(.11,.57,.76):0
+ const land=(jump?pulse(1.49,1.69,2.2):0)+sin(pi*smooth((t-1.01)/.34))
+ const down=roll?smooth((q-.17)/1.08)*(1-smooth((q-2.91)/.96)):0
+ const low=plan.kind==='scoop'?pulse(.15,1.01,1.78):0
+ const pop=plan.kind==='nose'?pulse(.86,.99,1.21):0
+ const balance=(plan.kind==='left'?-1:plan.kind==='right'?1:0)*pulse(.38,.91,1.43)
  const playAge=now-(scene.starTap??-100)
  const lure=smooth(playAge/.46)*(1-smooth((playAge-.46)/.55))
  const playSide=scene.starSide||1
- const swing=smooth((playAge-.12)/.34)*(1-smooth((playAge-.46)/.39))
- const hits=[1.48,2.73,4.49,6.05,7.42,8.03,8.64,10.96]
- const elapsed=lure>.1?playAge-.46:q-hits.reduce((last,h)=>q>=h?h:last,-1)
+ const swing=smooth((playAge-.07)/.39)*(1-smooth((playAge-.46)/.5))
+ const last=plan.hits.reduce((a,h)=>q>=h.time?h.time:a,-10)
+ const elapsed=lure>.1?playAge-.46:(q-last)/plan.speed
  const swish=elapsed<0?0:1-smooth(elapsed/.38)
- // Keep the haunch grounded during the weight transfer. The crown follows
- // a wider arc than the hips, then rests on the sill beside them.
- const x=-16-48*(1-smooth(v))+46*smooth(u)-9*coil+3*coil*sin(33*q)
-          -13*smooth((q-5.3)/.93)-33*smooth((q-8.81)/1.04)
- const y=-21+138*(1-v)-472*v*(1-v)-83*air
- const tilt=.54*entry+.15*right-.22*left+.23*coil-.52*lean+air*(.56*u-.21)
- const rot=blend(tilt,-1.58+.087*sin(7*q),down)
- const length=55-24*coil-19*land-15*lean+8*air+1.1*sin(t*2.3)
- const hx=x+length*sin(rot)+16*(1-down)+(scene.lean||0)*pet*4
- const hy=Math.min(-23+138*(1-v),y-length*cos(rot)-3*pet)
- const headAngle=blend(-.06+.22*sin(t*1.9)+.11*swing*playSide-.29*air+.24*lean+.17*shake*sin(32*q)+.13*pop+.22*pet*(scene.lean||1),-1.24+.21*sin(5*q),down)
- const lureX=blend(hx+38*playSide,hx+25+18*playSide,down)
- const lureY=blend(hy-8,hy-38,down)
+
+ // Hip and shoulders move on different arcs. On landing the feet stop
+ // first, the chest absorbs the impact and the tail settles last.
+ const travel=plan.endX-plan.x
+ const base=blend(plan.x,plan.endX,u)-45*(1-smooth(v))
+ const x=base-6*coil+1.6*coil*sin(26*q)+8*down-3*balance+4*land
+ const floor=138*(1-v)-460*v*(1-v)-plan.height*air
+ const y=floor-20+3.5*coil+2*land+1.6*down
+ const rollAngle=down*(1.55+.055*sin(5*t))
+ const reachX=16+9*balance+21*low+9*coil+21*entry+travel*(.3+.23*u)*air
+ const spine=56+1.2*sin(t*2.24)-24*coil-17*land-24*low+9*air-10*air*u
+ const hx=x+reachX*(1-down)-53*sin(rollAngle)+4*(scene.lean||0)*pet
+ const hy=y-spine*cos(rollAngle)-10*down-3*pet+1.8*pop
+ const bodyAngle=Math.atan2(hx-x,y-hy)-.278
+ const span=Math.hypot(hx-x,hy-y)/57
+ const C=cos(bodyAngle),S=sin(bodyAngle)
+ function torso(a,b){return [x+a*C-b*span*S,y+a*S+b*span*C]}
+ const lureX=blend(hx+39*playSide,hx+25+17*playSide,down)
+ const lureY=blend(hy-5,hy-38,down)
  function spark(delay){
-  const [a,b]=kittenStar(Math.max(0,q-delay))
+  const [a,b]=kittenStar(plan,time-plan.speed*delay)
   const z=playAge-delay
   const mix=smooth(z/.46)*(1-smooth((z-.46)/.55))
   return [blend(a,lureX,mix),blend(b,lureY,mix)-54*mix*(1-mix)]
  }
  const [sx,sy]=spark(0)
+ const [watchX,watchY]=spark(.105)
+ const pitch=Math.tanh((watchY-hy)/55),turn=Math.tanh((watchX-hx)/51)
+ const headAngle=blend(-.04+.15*pitch*turn+.083*sin(t*2.83)+.18*low-.14*air+.16*pop+.21*pet*(scene.lean||1),-1.17+.13*sin(t*4.6),down)
  const gaze=cos(headAngle)*(sx-hx)+sin(headAngle)*(sy-hy)
  const lookY=cos(headAngle)*(sy-hy)-sin(headAngle)*(sx-hx)
- const bodyAngle=Math.atan2(hx-x,y-hy)-.278
- const span=Math.hypot(hx-x,hy-y)/57
- const C=cos(bodyAngle),S=sin(bodyAngle)
- function torso(a,b){return [x+a*C-b*span*S,y+a*S+b*span*C]}
+ ctx.save()
+ ctx.scale(kittenSize,kittenSize)
  const targets=scene.catTargets=[]
  function target(ax,ay,r){targets.push([ax,ay,r])}
  scene.cx=hx;scene.cy=hy;scene.star=[sx,sy]
  scene.starOnFace=Math.hypot(hx-sx,hy-sy)<21
  target(hx,hy-4,37);target(x,y,31);target((x+hx)/2,(y+hy)/2,29)
- oval(x,-1,35-15*air+15*down,2.5,'#2413295c')
- // The tip lags the base and curls up before a pounce.
- const flick=sin(t*2.35)+.32*sin(5*t)+coil*sin(20*t)
- const tx=blend(x-56+9*flick-9*pet,x+67+6*sin(5*t),down)
- const ty=Math.min(-6+138*(1-v),y+blend(-17+14*sin(t*2.15)-24*coil+38*air,-12+10*sin(t*7),down))
+ oval(x-14*down,-1,39-14*air+18*down,2.4,'#2413295c')
+ const curl=smooth((down-.16)/.77)
+ const tx=blend(x-58+8*sin(t*2.27)+5*sin(t*3.4)-4*pet-7*air,x+64+6*sin(5*t),curl)
+ const ty=Math.min(floor-6+air*38,y+blend(-14+11*sin(t*2.15)-28*coil+52*air-8*land,-12+8*sin(t*4.7),curl))
  const tail=new Path2D()
- tail.moveTo(x,y+5)
- tail.bezierCurveTo(x-40+70*down,y+22,x-78+146*down,y+22,tx,ty)
+ tail.moveTo(x,y+6)
+ tail.bezierCurveTo(x-39+68*curl,y+19-22*air,x-77+145*curl+air*30,y+19-19*coil+air*7,tx,ty)
  ctx.save();ctx.lineCap='round'
  ctx.strokeStyle='#21152a';ctx.lineWidth=10.5;ctx.stroke(tail)
  ctx.translate(0,-3.4);ctx.strokeStyle='#80536a';ctx.lineWidth=1;ctx.stroke(tail);ctx.restore()
  oval(tx,ty,5.4,5.9,nightInk)
  hairline('M'+(tx-4)+' '+(ty-1)+' q1 -5 5 -4','#dda170',.8)
- target(tx,ty,16);target((x+tx)/2,y+12,19)
+ target(tx,ty,18);target((x+tx)/2,y+12,21)
 
- // Mittens turn with each wrist. Pink pads appear when a paw opens.
- function mitten(ax,ay,angle,show,far){
-  ctx.save();ctx.translate(ax,ay);ctx.rotate(angle)
-  const fur=far?'#d4afa0':'#ffe5bf'
-  oval(0,-1,5.15,5.9,fur)
-  for(let i=-1;i<=1;i++)oval(i*(2.9+show*.7),2.1-Math.abs(i)*.78,2.46,2.9,fur)
-  if(show>.08){
-   ctx.globalAlpha*=show
-   oval(0,-1.25,2.7,2,'#bb6766')
-   for(let i=-1;i<=1;i++)oval(i*3.3,2.68-Math.abs(i)*.8,1.05,1.24,'#cc8075')
-  }else hairline('M-1.55 4.7 L-1.6 2.7 M1.55 4.7 L1.6 2.7','#99685e',.61)
-  ctx.restore();target(ax,ay,16)
+ // A single tapered contour from the upper leg through the joint to the
+ // wrist keeps a folded leg connected even in a foreshortened pose.
+ function leg(ax,ay,ex,ey,px,py,coat,r){
+  function edge(x,y,X,Y,width){
+   const m=width/(Math.hypot(X-x,Y-y)||1)
+   return [(y-Y)*m,(X-x)*m]
+  }
+  const [u,v]=edge(ax,ay,ex,ey,r),[i,j]=edge(ex,ey,px,py,4.1)
+  const [m,n]=edge(ax,ay,px,py,5.7)
+  const shape=new Path2D()
+  shape.moveTo(ax+u,ay+v)
+  shape.quadraticCurveTo(ex+m,ey+n,px+i,py+j)
+  shape.lineTo(px-i,py-j)
+  shape.quadraticCurveTo(ex-m,ey-n,ax-u,ay-v)
+  shape.closePath()
+  ctx.fillStyle=coat;ctx.fill(shape)
+  circle(ax,ay,r,coat)
+  target((ax+2*ex+px)/4,(ay+2*ey+py)/4,16)
  }
- // Hip, hock and hind toes fold on the way up and stretch on descent.
+ function paw(px,py,angle,lift,pads,far,rear=false){
+  ctx.save();ctx.translate(px,py);ctx.rotate(angle*lift)
+  const cream=far?'#cca791':'#ffdfb2'
+  ctx.scale(1+.18*(1-lift),.82+.18*lift)
+  if(rear)ctx.scale(.91,.89)
+  cut('M-4 -6 Q-1 -4 3.8 -6 Q4 -1 6 0 C9 4 4 5.8 2 5.3 Q0 6 -2 5.4 C-8 5 -4 -2 -4 -6Z',cream)
+  hairline('M-.5 5 Q0 3 -.6 2 M3.2 5 Q4 3 3 2','#aa7667',.58)
+  if(pads>.01){
+   ctx.globalAlpha*=pads
+   oval(0,-.8,2.5,1.9,'#bf756b')
+   for(let i=-1;i<=1;i++)oval(i*2.8,2.4-.62*Math.abs(i),.89,1.02,'#ce8071')
+  }
+  ctx.restore();target(px,py,17)
+ }
+ // The rear paws sit below the folded thigh, trail the jump, then tuck
+ // under the body. On the back only one hock straightens at a time.
  function hind(k){
-  const kick=.5+.5*sin(12*q+k*1.7)
-  const ax=x+6+k*6+down*(12+9*k)-air*(32+4*k)
-  const ay=y+16-air*(3+9*k)-down*(36+17*kick)
-  segment(x,y,ax,ay,10,4.2,k>0?nightInk:'#342039')
-  mitten(ax,ay,down*(pi+.24*k)+air*1.16,down,k>0)
+  const far=k>0,kick=(.5+.5*sin(t*6.3+k*1.65))**2
+  const extend=down*(.58+.42*kick)
+  const push=air*(1-smooth((u-.43)/.45))
+  const tuck=air*smooth(u/.66)
+  const px=blend(base-1+1.4*k,x+24+9*k+8*kick,down)-push*(26+6*k)+tuck*(k*9+7)
+  const py=blend(floor-4,y-14-23*kick,down)+push*(24+6*k)-tuck*5
+  const coat=far?'#191325':'#2e1b33'
+  const hockX=x-10+down*(36+12*k)-push*6-11*tuck
+  const hockY=y+14-30*extend+9*push
+  leg(x,y,hockX,hockY,px,py,coat,10)
+  paw(px,py,down*(2.5+.25*k)+push*.68-.85*tuck,Math.max(air,down),.42*extend,far,true)
+ }
+ function foreleg(k){
+  const far=k>0
+  const [a,b]=torso(16+9*k,-32-5*air+7*down)
+  const coat=far?'#191424':'#302037'
+  // Keep the planted foot still under a weight shift. A relaxed wrist
+  // curls outward on the way up, extending just before contact.
+  const flying=air+entry
+  let px=base+26+10*k+entry*20+air*(21+8*k+travel*.37)
+  let py=floor-4-entry*27-air*(31+5*k+8*sin(pi*u))
+  px=blend(px,hx+37+8*k+5*sin(5*t+k),down)
+  py=blend(py,hy-20+6*cos(6*t+k),down)
+  let raise=0
+  for(const hit of plan.hits){
+   if(hit.paw!==k)continue
+   const dt=q-hit.time
+   const before=jump?.4:roll?.38:.5,after=jump?.38:roll?.41:.53
+   const f=smooth((dt+before)/before)*(1-smooth(dt/after))
+   if(!f)continue
+   const sweep=Math.tanh(dt*6)
+   px=blend(px,hit.x-2*k+5*k*sweep,f)+k*4*f*(1-f)*(roll?3:17)
+   py=blend(py,hit.y+4-7*sweep,f)-4*f*(1-f)*(roll?3:8)
+   raise=Math.max(raise,f)
+  }
+  const extra=playSide===k?swing:0
+  px=blend(px,lureX,extra)+k*4*extra*(1-extra)*13
+  py=blend(py,lureY+3,extra)
+  raise=Math.max(extra,raise)
+  const dx=px-a,dy=py-b,dist=Math.hypot(dx,dy)||1
+  const length=Math.min(54,dist)
+  px=a+dx*length/dist;py=b+dy*length/dist
+  const bend=Math.min(1,Math.sqrt(Math.max(0,1-(length/55)**2)))
+  const lift=Math.max(raise,down,flying)
+  const ex=(a+px)/2+bend*blend(-9-11*coil-9*land,k*17*raise-12*air*(1-raise),lift)+10*down
+  const ey=Math.min(floor-6,(b+py)/2+bend*(4+19*lift-14*down))
+  leg(a,b,ex,ey,px,py,coat,7.1)
+  const angle=-k*blend(.18,2.74,smooth((35-dy)/56))
+  paw(px,py,blend(angle,-k*2.87,down),lift,.68*raise+.22*down,far)
  }
  hind(1)
+ foreleg(1)
  ctx.save();ctx.translate(x,y);ctx.rotate(bodyAngle);ctx.scale(1,span);ctx.translate(10,21)
- cut('M-25 -13 C-33 -33 -14 -44 -13 -60 Q-10 -86 12 -80 Q29 -66 23 -47 Q19 -29 8 -13 L4 -6 L-14 -3Z',wash(-25,-74,19,-8,'#58314a','#1b1424','#281627'))
+ cut('M-25 -13 C-33 -33 -14 -44 -13 -60 Q-10 -86 12 -80 Q29 -66 23 -47 Q19 -29 8 -13 Q-8 2 -25 -13Z',wash(-25,-74,19,-8,'#58314a','#1b1424','#281627'))
  hairline('M-16 -47 L-14 -52','#edac76',.6)
  ctx.restore()
- oval(x,y,19,21,nightInk,down*1.5)
- ctx.save();ctx.translate(x,y);ctx.rotate(bodyAngle)
- hairline('M-15 -4 C-15 -24 12 -21 13 2 M-14 6 Q-8 12 -1 9','#75495b',.84)
- hairline('M-17 -7 Q-15 -15 -7 -18','#edac76',.6);ctx.restore()
  hind(-1)
+ ctx.save();ctx.translate(x,y);ctx.rotate(-.42*air-.9*down);ctx.scale(1-.24*air,1-.18*air)
+ cut('M-17 6 C-24 -16 -2 -29 12 -14 Q22 -4 13 11 Q6 17 -6 16 Q-14 15 -17 6Z',wash(-18,-15,7,16,'#462941','#201627','#1c1424'))
+ hairline('M-17 -2 Q-14 -23 5 -18 M-14 9 Q-9 16 3 14','#805264',.85)
+ hairline('M-15 -10 Q-12 -15 -7 -17','#edac76',.64)
+ ctx.restore()
  // Neck ruff follows the chest. The bell swings after every landing.
  ctx.save();ctx.translate(hx,hy);ctx.rotate(bodyAngle)
  cut('M-11 12 Q-10 23 -15 29 L-10 27 L-8 34 L-5 31 L2 43 L5 38 L9 41 Q18 31 17 20 L19 22 L17 10Z',wash(-8,16,6,39,'#c8a8a0','#ffebc4','#c9a8a1'))
@@ -196,39 +311,7 @@ function visitor(t,scene){
  circle(0,3.8,3.8,'#a66426');circle(0,3.5,3.26,'#f5bd49');circle(-1.2,2.5,1,'#fff2ae')
  hairline('M-3 5 L3 5 M0 5 L0 7','#80421c',.66)
  ctx.restore()
- function foreleg(k){
-  const far=k>0
-  const [a,b]=torso(15+11*k,-33-4*air)
-  const coat=far?'#191323':'#332137'
-  const high=pulse(7.02,7.42,7.84),back=pulse(7.54,8.03,8.45),tip=pulse(8.21,8.64,9.08)
-  const bat=far?Math.max(right,back):Math.max(left,lean,high,tip)
-  const jump=far?pulse(4.08,4.49,4.91):pulse(4.14,4.56,4.87)*.82
-  const extra=k===playSide?swing:0
-  const reach=Math.max(bat,jump)
-  let px=x+23+12*k+entry*26+coil*6+air*15
-  let py=y+16-entry*36-air*(26+6*k)
-  px=blend(px,a+9*k+6*sin(10*q),down)
-  py=blend(py,b-24+6*sin(q*11+k),down)
-  // Aim at the meeting point, then finish the swipe as the star flies off.
-  const hit=jump?4.49:far?(right?1.48:8.03):left?2.73:lean?6.05:high?7.42:8.64
-  const [tx,ty]=kittenStar(hit)
-  const follow=Math.tanh((q-hit)*5)
-  px=blend(px,jump&&!far?hx-46:tx-2*k+follow*7*k,reach)
-  py=blend(py,jump&&!far?hy-18:ty+4-12*follow,reach)
-  px=blend(px,lureX,extra);py=blend(py,lureY+3,extra)
-  // Limit the reach, keeping the elbow bent when the star slips away.
-  const dx=px-a,dy=py-b,dist=Math.hypot(dx,dy)||1
-  const length=Math.min(52,dist),nx=dx/dist,ny=dy/dist
-  px=a+nx*length;py=b+ny*length
-  const bend=Math.min(4+10*Math.max(reach,down,coil,land,extra),Math.sqrt(Math.max(0,26*26-length*length/4)))
-  const ex=(a+px)*.5+k*Math.abs(ny)*bend,ey=Math.min(-8+138*(1-v),(b+py)*.5+Math.abs(nx)*bend)
-  segment(a,b,ex,ey,7.1,5.1,coat)
-  segment(ex,ey,px,py,5.1,4.15,coat)
-  hairline('M'+(ex-2)+' '+ey+' L'+(ex+1)+' '+(ey-2),'#795168',.75)
-  mitten(px,py,Math.atan2(py-ey,px-ex)-pi/2,Math.max(reach,down,extra),far)
-  target(ex,ey,15)
- }
- foreleg(1);foreleg(-1)
+ foreleg(-1)
  ctx.save();ctx.translate(hx,hy);ctx.rotate(headAngle)
  catFace(t,pet,voice,Math.tanh(gaze/40)*(1-pet),Math.tanh(lookY/55),pop*(1-lure))
  ctx.restore()
@@ -250,12 +333,14 @@ function visitor(t,scene){
  ctx.scale(1-.37*pop,1-.37*pop)
  silk('M0 -11 Q1 -1 8 0 Q1 1 0 11 Q-1 1 -8 0 Q-1 -1 0 -11','#ffe291','#c57132',1.25)
  ctx.shadowBlur=0;gleam(ctx,0,0,size,'#ffb65c',1);ctx.restore()
+ ctx.restore()
 }
 
 // Convert touches from the screen to the same animated joints used for drawing.
 function catPoint(scene,x,y){
  if(!scene?.catMap||scene.scene!==3)return
  const p=scene.catMap.transformPoint({x:x*d,y:y*d})
+ p.x/=kittenSize;p.y/=kittenSize
  if(!reduce&&!scene.petting&&!scene.starOnFace&&scene.star&&Math.hypot(p.x-scene.star[0],p.y-scene.star[1])<16){
   return {toy:true,x:p.x}
  }
