@@ -155,30 +155,30 @@ function embrace(t,scene){
  ctx.save();ctx.translate(-126,-320);ctx.scale(.7,.7)
  const join=smooth((t-.2)/2.1),breath=sin(t*1.55)
  const sway=join*5*sin(t*.93),wave=sin(t*1.24-.7)
- silk('M0 0H360V450H0Z',wash(0,0,340,420,'#efa37f','#ba7462','#4a2843'))
- silk('M121 0H360V175Q250 113 121 0','#1b2139')
- silk('M0 18Q132 74 91 298L0 378Z','#ffc8ac88')
- silk('M0 202L69 230L0 310Z','#68354b99')
- silk('M0 309L360 155V390L0 416Z','#ffce9577')
- silk('M0 395L360 153V450H0Z','#532b41')
- silk('M0 0L360 161L281 187Q164 98 0 14Z','#ffb849aa')
+ silk('M0 0H360V450H0Z',wash(0,0,340,420,'#f3d583','#b78a34','#695028'))
+ silk('M121 0H360V175Q250 113 121 0','#162c32')
+ silk('M0 18Q132 74 91 298L0 378Z','#fbe9b388')
+ silk('M0 202L69 230L0 310Z','#61613399')
+ silk('M0 309L360 155V390L0 416Z','#ffe79288')
+ silk('M0 395L360 153V450H0Z','#626139')
+ silk('M0 0L360 161L281 187Q164 98 0 14Z','#ffe78cbb')
  ctx.save();ctx.globalAlpha=.27+.09*sin(.83*t)
- oval(148+15*sin(t*.51),164,139,180,'#ffd075',-.4)
+ oval(148+15*sin(t*.51),164,139,180,'#ffe39a',-.4)
  ctx.restore()
  // Curved paper folds frame the same landing place on both visits.
  for(const side of [-1,1]){
   ctx.save();ctx.translate(side===1?0:360,0);ctx.scale(side,1)
-  silk('M0 0 Q57 68 27 189 Q12 264 70 373 L0 408Z',wash(0,0,50,330,'#21182f','#81233c','#251832'))
-  silk('M0 80 Q34 220 8 338 L0 362Z','#b74339')
-  hairline('M1 4 Q53 84 26 189 Q12 269 69 373','#f9b467',1.2)
+  silk('M0 0 Q57 68 27 189 Q12 264 70 373 L0 408Z',wash(0,0,50,330,'#171d20','#366358','#152e32'))
+  silk('M0 80 Q34 220 8 338 L0 362Z','#a98a39')
+  hairline('M1 4 Q53 84 26 189 Q12 269 69 373','#fce296',1.2)
   ctx.restore()
  }
- silk('M0 375 Q180 366 360 375 V450 H0Z',wash(0,370,0,450,'#e99b59','#96343b','#231b34'))
- silk('M0 392 Q180 384 360 392 V450 H0Z','#201933')
- hairline('M0 391 Q180 383 360 391','#ffd48b',1.6)
+ silk('M0 375 Q180 366 360 375 V450 H0Z',wash(0,370,0,450,'#d3ac51','#916021','#29251e'))
+ silk('M0 392 Q180 384 360 392 V450 H0Z','#191f20')
+ hairline('M0 391 Q180 383 360 391','#ffe39a',1.6)
  for(let j=0;j<44;j++){
   const x=j*8.4
-  circle(x,404+5*sin(j*.32),1.5+sin(j*.85),j%3?'#dc6547':'#ffd38a')
+  circle(x,404+5*sin(j*.32),1.5+sin(j*.85),j%3?'#42a495':'#f7ce61')
  }
  // Reflected sparks slowly open, fall and vanish.
  const phase=(t+.8)%5.4/5.4
@@ -186,8 +186,8 @@ function embrace(t,scene){
  for(let j=0;j<15;j++){
   const a=j*2.4,r=(26+11*sin(j*7))*(1-Math.exp(-phase*8))
   const x=cos(a)*r,y=sin(a)*r+35*phase*phase
-  hairline('M'+x*phase+' '+y*phase+' Q'+x*.65+' '+(y*.44-5)+' '+x+' '+y,'#ffc56c',.64)
-  circle(x,y,.86,'#ffe59d')
+  hairline('M'+x*phase+' '+y*phase+' Q'+x*.65+' '+(y*.44-5)+' '+x+' '+y,'#ffd572',.64)
+  circle(x,y,.86,'#fff0b6')
  }
  ctx.restore()
  if(scene.scene===3){ctx.restore();return}
@@ -195,41 +195,41 @@ function embrace(t,scene){
  // Both figures settle toward the same shoulder, feet anchored.
  const apart=1-join
  ctx.transform(1,0,-sway/425,1+breath*.004,sway,-breath*1.7)
- const blue=wash(63,94,157,230,'#293e78','#121935','#222442')
- const red=wash(125,160,260,355,'#a61926','#e03c1e','#92162b')
+ const blue=wash(63,94,157,230,'#215552','#101e24','#183739')
+ const red=wash(125,160,260,355,'#831632','#c23d37','#6b1932')
  ctx.save();ctx.transform(1,0,.033*apart,1,-14*apart,0)
  silk('M86 424Q59 368 82 268Q79 217 65 145Q42 78 104 44Q156 64 154 113L140 228Q108 339 139 423Z',blue)
- silk('M86 424Q35 324 123 192Q115 271 90 332Q78 360 86 424','#304983')
- silk('M86 424L101 417L122 426Z','#db9247')
+ silk('M86 424Q35 324 123 192Q115 271 90 332Q78 360 86 424','#34756b')
+ silk('M86 424L101 417L122 426Z','#dba65d')
  ctx.save();ctx.translate(110,52);ctx.rotate(.12*join+.02*breath);ctx.translate(-110,-52)
- silk('M98 46L116 24L153 19L151 33L146 42L144 49L141 48L134 53L123 49L112 68Z','#e78d39')
- silk('M97 47Q109 37 115 24C117 1 148 1 160 16Q177 35 152 36L154 24Q146 31 123 29Z','#211b29')
+ silk('M98 46L116 24L153 19L151 33L146 42L144 49L141 48L134 53L123 49L112 68Z','#e8ac74')
+ silk('M97 47Q109 37 115 24C117 1 148 1 160 16Q177 35 152 36L154 24Q146 31 123 29Z','#221b1b')
  hairline('M139 34Q140 39 145 39','#321a24',1.2)
  ctx.restore();ctx.restore()
  ctx.save();ctx.transform(1,0,-.042*apart,1,18*apart,0)
- silk('M128 423L144 413L155 425L124 426Z','#dc7960')
+ silk('M128 423L144 413L155 425L124 426Z','#e4a27e')
  // The head inclines as the shoulder comes to rest.
  ctx.save();ctx.translate(155,104);ctx.rotate(.18*apart-.018*breath);ctx.translate(-155,-104)
- silk('M149 109Q154 93 141 81L161 67L181 116Z','#ba5140')
- silk('M125 54Q116 64 124 74L123 81L127 81L132 90Q140 89 155 75L160 60Z','#ed8765')
- silk('M120 71C107 41 153 32 165 61Q170 78 181 77Q168 102 145 74Q131 60 124 58Z','#241a26')
- oval(170,75,13,12,'#2c1b25')
- hairline('M127 73Q131 74 135 68','#361925',1.2)
+ silk('M149 109Q154 93 141 81L161 67L181 116Z','#c17d5a')
+ silk('M125 54Q116 64 124 74L123 81L127 81L132 90Q140 89 155 75L160 60Z','#f3c49a')
+ silk('M120 71C107 41 153 32 165 61Q170 78 181 77Q168 102 145 74Q131 60 124 58Z','#241a1b')
+ oval(170,75,13,12,'#30211d')
+ hairline('M127 73Q131 74 135 68','#321a24',1.2)
  ctx.restore()
  const tip=316+8*wave,hem=321+11*sin(t*1.24-1.3)
  silk(`M116 154 Q128 84 173 106 C203 133 151 168 159 208 Q166 306 ${tip} ${hem} Q264 439 147 426 Q72 320 116 154Z`,red)
- silk(`M173 109Q188 138 146 190 Q117 322 ${tip-57} ${hem+72} Q195 442 147 426 Q71 321 116 154 Q130 99 173 109`,'#85152caa')
- silk('M117 167Q105 305 157 424Q91 349 108 254Z','#5b1531aa')
- silk('M144 136Q136 155 125 179L70 155Q77 177 126 197Q163 169 177 126Z','#d85a40')
+ silk(`M173 109Q188 138 146 190 Q117 322 ${tip-57} ${hem+72} Q195 442 147 426 Q71 321 116 154 Q130 99 173 109`,'#791432aa')
+ silk('M117 167Q105 305 157 424Q91 349 108 254Z','#4a1228aa')
+ silk('M144 136Q136 155 125 179L70 155Q77 177 126 197Q163 169 177 126Z','#d99269')
  ctx.restore()
  // His forearm closes over her sleeve.
  ctx.save();ctx.translate(0,apart*13+breath*.7)
- silk('M92 61Q47 110 78 155Q103 189 151 141L148 125Q86 159 95 119Q101 84 112 69Z',wash(77,80,145,146,'#1c2852','#283f81'))
- silk('M148 125Q154 116 166 111L161 118Q176 113 182 117L165 121Q182 118 185 123L166 125Q183 125 184 129L165 129Q181 131 181 134Q164 131 151 141Z','#ffd1a1')
+ silk('M92 61Q47 110 78 155Q103 189 151 141L148 125Q86 159 95 119Q101 84 112 69Z',wash(77,80,145,146,'#12333a','#24665c'))
+ silk('M148 125Q154 116 166 111L161 118Q176 113 182 117L165 121Q182 118 185 123L166 125Q183 125 184 129L165 129Q181 131 181 134Q164 131 151 141Z','#ffe2b8')
  ctx.restore()
  for(let i=0;i<4;i++){
   ctx.save();ctx.translate(192+i*4,147-i*9+4*sin(t+i));ctx.rotate(.5+i)
-  ctx.fillStyle='#ffda79';ctx.globalAlpha=.62+.32*sin(t*2+i);ctx.fillRect(-1,-1,3,3);ctx.restore()
+  ctx.fillStyle='#ffe788';ctx.globalAlpha=.62+.32*sin(t*2+i);ctx.fillRect(-1,-1,3,3);ctx.restore()
  }
  ctx.restore();ctx.restore()
 }
@@ -342,8 +342,8 @@ function tinyStory(now,scene=story){
  if(i===1){
   for(const side of [-1,1]){
    ctx.save();ctx.scale(side,1);ctx.translate(0,2*sin(t*.73))
-   silk('M181 104 Q151 143 132 172 Q100 210 20 228 H185Z',wash(148,139,165,221,'#ffc274','#d44532','#65253c'))
-   hairline('M180 113 Q142 212 63 222','#ffbe73',1.3)
+   silk('M181 104 Q151 143 132 172 Q100 210 20 228 H185Z',wash(148,139,165,221,'#f6d684','#ae812e','#28534a'))
+   hairline('M180 113 Q142 212 63 222','#fff0aa',1.3)
    ctx.restore()
   }
  }
