@@ -12,21 +12,21 @@ function hairline(path,color=burnish,weight=.65){
  ctx.stroke(new Path2D(path))
 }
 function kissExpression({lid,smile,kiss},wave){
- const skin=wash(-5,10,14,-4,'#713644',wave?'#e69769':'#d08554','#ffda98')
+ const skin=wash(-5,10,14,-4,'#261529',wave?'#542236':'#391b30','#9b493b')
  const corner=7.5-2.2*smile
  const mouth=7.7+2.3*kiss-1.1*smile
  const lip=12.05+.8*kiss
  cut(`M-9 24 Q-4 14 -9 7 C-21 -6 -10 -22 4 -17 Q14 -15 12 -6 Q11 -3 15 1.8 Q16 3.1 12.2 3.6 Q11.6 5 12.2 5.8 Q${lip+.6} 6.4 ${lip} 7 Q${lip+.4} 8.5 11 9 Q11.2 14 5 13 Q0 13 6 24Z`,skin)
  oval(4,2-smile,4.1,2.4,'#d949423b',-.25)
  const open=1-lid,high=-2.1-3.9*open+.35*smile
- hairline(`M4 -7 Q7 ${-9.7+.8*lid} 10.7 -7.3`,'#623037',wave?.76:1.1)
+ hairline(`M4 -7 Q7 ${-9.7+.8*lid} 10.7 -7.3`,'#ac6350',wave?.76:1.1)
  if(open>.03){
   ctx.save();ctx.globalAlpha*=open
   oval(8.3,-3.8,2.35,open*.95,'#ffe4bc')
   oval(9,-3.8+(wave?-.12:.16),1,open*1.08,'#301725')
   ctx.restore()
  }
- hairline(`M5 -3.9 Q8.2 ${high} 11 -3.9`,'#341928',.95)
+ hairline(`M5 -3.9 Q8.2 ${high} 11 -3.9`,'#f2b36d',.66)
  if(wave)hairline(`M6 ${-3.65-.55*open} Q5 -3.65 4.2 -4.65`,'#341928',.54)
  hairline('M12 -3 Q13 0 15 2 Q15.5 3 12 3.6','#995039',.52)
  cut(`M${mouth} ${corner} Q10.8 6.4 12 5.9 L${lip} 7 Q11.7 9.8 ${mouth} ${corner}`,wave?'#b03940':'#a04b3b')
@@ -194,7 +194,7 @@ function brushedCloth(type){
    const u=x+Math.round(1.85*sin(4*a+sin(6*b))+1.05*sin(13*a+4*b)+.8*cos(31*a-17*b)+tooth()*1.45)
    const v=y+Math.round(1.65*cos(5*b+sin(7*a))+1.1*cos(11*b+5*a)+.7*sin(32*b+19*a)+tooth()*1.45)
    const i=4*(y*n+x),j=4*(((v+n)%n)*n+(u+n)%n)
-   const light=tooth()*28+6*sin(13*a+4*b)
+   const light=tooth()*18+6*sin(13*a+4*b)
    for(let c=0;c<3;c++)sheet.data[i+c]=src[j+c]+light
   }
  }
@@ -352,47 +352,6 @@ function shadows(scene,t){
  ctx.drawImage(stageInk.canvas,-126,-324,252,325)
  ctx.restore()
 }
-const kissPainting=new Image()
-kissPainting.src='midnight-kiss.svg'
-function watercolorKiss(t){
- ctx.save();ctx.translate(-180,-225)
- ctx.drawImage(kissPainting,0,0,360,450)
- if(!reduce){
-  // Glints follow the gold leaf on the window and embroidered silk.
-  ctx.save();ctx.globalCompositeOperation='lighter'
-  for(const [i,[x,y]] of [[76,57],[181,22],[194,86],[106,116],[90,144],[103,196],[141,190],[172,216],[141,250],[196,261],[176,306],[216,356],[98,353],[59,408],[156,398],[228,211]].entries()){
-   const light=Math.max(0,sin(t*1.56+i*7.2))**8
-   if(light>.02)gleam(ctx,x,y,2.7,'#ffcb56',light*.84)
-  }
-  for(const [x,y,delay,r] of [[291,37,0,32],[261,94,2.2,19],[314,108,3.8,14]]){
-   const age=(t+5.6-delay)%5.6
-   if(age>2.5)continue
-   const u=age/2.5
-   haze(ctx,x,y,r*.84,'#ffc376',.5*Math.exp(-age*4))
-   for(let j=0;j<28;j++){
-    const a=j*2.4,R=r*(.82+.18*sin(j*13))
-    for(let k=0;k<6;k++){
-     const v=u-k*.014
-     if(v<=0)continue
-     const span=R*(1-Math.exp(-6*v))
-     ctx.globalAlpha=.83*(1-u)*(1-k/6)
-     circle(x+span*cos(a)-3*v*v,y+span*sin(a)+r*.7*v*v,.76-k*.084,j%3?'#ffcf6c':'#fff6dc')
-    }
-   }
-   ctx.globalAlpha=1
-  }
-  ctx.restore()
-  for(let j=0;j<9;j++){
-   const u=(t*.085+j*.618)%1
-   ctx.save();ctx.translate((j%2?36:296)+24*sin(u*7+j),450*u)
-   ctx.rotate(j+u*8);ctx.scale(.45+.4*cos(u*11+j),.85)
-   ctx.globalAlpha*=.76*sin(pi*u)
-   silk('M0 0 Q-5 -3 -1 -9 Q5 -6 0 0',j%3?'#e84a31':'#ffbd41')
-   ctx.restore()
-  }
- }
- ctx.restore()
-}
 function tinyStory(now,scene=story){
  const age=now-scene.birth
  const f=reduce?1:smooth(age/.64)*(scene.exit?1-smooth((now-scene.exit)/.35):1)
@@ -409,10 +368,14 @@ function tinyStory(now,scene=story){
  ctx.lineJoin='round';ctx.lineCap='round'
  ctx.globalAlpha=f
  ctx.beginPath();ctx.rect(-180,-225,360,450);ctx.clip()
- if(scene.scene===1&&kissPainting.complete&&kissPainting.naturalWidth){
-  watercolorKiss(t)
- }else{
  roomGround(i,t)
+ if(i===1){
+  const halo=ctx.createRadialGradient(0,-47,8,0,-30,177)
+  halo.addColorStop(0,'#fff6be')
+  halo.addColorStop(.62,'#ffcf65dc')
+  halo.addColorStop(1,'#ff702900')
+  ctx.fillStyle=halo;ctx.fillRect(-180,-225,360,450)
+ }
  ctx.save()
  const base=cat?[146,164,181][i]:[151,180,225][i]
  const zoom=cat?1.56:[1.17,1.39,1.29][i]
@@ -426,6 +389,15 @@ function tinyStory(now,scene=story){
  shadows(scene,t)
  ctx.restore()
  roomFront(i,t)
+ if(i===1){
+  for(const dir of [-1,1]){
+   ctx.save();ctx.scale(dir,1)
+   ctx.translate(0,3*sin(.76*t+dir))
+   silk('M184 33 Q152 175 28 230 H184Z',wash(155,85,100,231,'#ffbd66','#f44328','#5e193c'))
+   silk('M184 130 Q146 203 70 230 H184Z',wash(130,161,165,223,'#fa6a33','#32132d'))
+   hairline('M180 91 Q150 185 57 223','#ffe89e',1.1)
+   ctx.restore()
+  }
  }
  ctx.strokeStyle='#ffe6a69e';ctx.lineWidth=.8;ctx.strokeRect(-179,-224,358,448)
  ctx.restore()
