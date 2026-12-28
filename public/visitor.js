@@ -223,11 +223,10 @@ function visitor(t,scene){
   circle(ax,ay,r,coat)
   target((ax+2*ex+px)/4,(ay+2*ey+py)/4,16)
  }
- function paw(px,py,angle,lift,pads,far,rear=false){
+ function paw(px,py,angle,lift,pads,far){
   ctx.save();ctx.translate(px,py);ctx.rotate(angle*lift)
   const cream=far?'#cca791':'#ffdfb2'
   ctx.scale(1+.18*(1-lift),.82+.18*lift)
-  if(rear)ctx.scale(.91,.89)
   cut('M-4 -6 Q-1 -4 3.8 -6 Q4 -1 6 0 C9 4 4 5.8 2 5.3 Q0 6 -2 5.4 C-8 5 -4 -2 -4 -6Z',cream)
   hairline('M-.5 5 Q0 3 -.6 2 M3.2 5 Q4 3 3 2','#aa7667',.58)
   if(pads>.01){
@@ -237,20 +236,40 @@ function visitor(t,scene){
   }
   ctx.restore();target(px,py,17)
  }
- // The rear paws sit below the folded thigh, trail the jump, then tuck
- // under the body. On the back only one hock straightens at a time.
+ // The visible hind foot folds forward along the sill. The other rests
+ // higher behind it in perspective. Each knee leads its own hock.
  function hind(k){
-  const far=k>0,kick=(.5+.5*sin(t*6.3+k*1.65))**2
-  const extend=down*(.58+.42*kick)
-  const push=air*(1-smooth((u-.43)/.45))
-  const tuck=air*smooth(u/.66)
-  const px=blend(base-1+1.4*k,x+24+9*k+8*kick,down)-push*(26+6*k)+tuck*(k*9+7)
-  const py=blend(floor-4,y-14-23*kick,down)+push*(24+6*k)-tuck*5
-  const coat=far?'#191325':'#2e1b33'
-  const hockX=x-10+down*(36+12*k)-push*6-11*tuck
-  const hockY=y+14-30*extend+9*push
-  leg(x,y,hockX,hockY,px,py,coat,10)
-  paw(px,py,down*(2.5+.25*k)+push*.68-.85*tuck,Math.max(air,down),.42*extend,far,true)
+  const far=k>0
+  const kick=(.5+.5*sin(t*6.3+k*1.65))**2
+  const push=air*(1-smooth((u-(far ? .39 : .45))/.42))
+  const tuck=air-push
+  const hipX=x+5*k,hipY=y-2
+  const kneeX=hipX+8-13*push+down*(6+3*k)
+  const kneeY=hipY+5+8*push-4*tuck-down*(18+5*kick)
+  // The near leg trails behind, while the far one draws up first.
+  const heelX=blend(base+(far?-1:-11),x+(far?33:20),down)
+              -push*(far?6:14)-tuck*(far?0:5)
+  const heelY=blend(floor-(far?12:5.7),y-11-14*kick,down)
+              +push*(far?18:14)+tuck*(far?6:-5)
+  const px=heelX+blend(far?7:11,far?6:-5,down)-push*(far?4:10)-tuck*2
+  const py=heelY+blend(far?0:1.6,-11,down)+push*10+tuck*5
+  const coat=far?'#191425':'#302038'
+  const sock=far?'#c5a693':'#ffe1b8'
+  segment(hipX,hipY,kneeX,kneeY,10,8,coat)
+  segment(kneeX,kneeY,heelX,heelY,7.7,4.7,coat)
+  segment(heelX,heelY,px,py,4.8,3.85,coat)
+  // The toe follows the foot, including the change of angle at landing.
+  ctx.save();ctx.translate(px,py)
+  ctx.rotate(Math.atan2(py-heelY,px-heelX))
+  cut('M-4 -3.9 Q-.8 -3.1 3 -4.1 C7 -4 8 -1 6.6 1 Q6 3.7 3 3.7 L-4 3.7 Q-2 0 -4 -3.9Z',sock)
+  hairline('M6.5 1 Q5 .2 3.3 .5 M5 3 Q4 2 2.7 2.3','#a67262',.62)
+  if(down>.05){
+   ctx.globalAlpha*=.65*down
+   oval(.4,0,2,2.15,'#bd7368')
+   for(let i=-1;i<=1;i++)oval(4-.56*Math.abs(i),i*2.1,.92,.79,'#d38572')
+  }
+  ctx.restore()
+  target(heelX,heelY,16);target(px,py,17)
  }
  function foreleg(k){
   const far=k>0
