@@ -150,7 +150,7 @@ function dance(t){
  cut('M-11 -3 Q0 0 11 -3 L12 3 Q0 6 -12 3Z',burnish)
  ctx.restore()
 }
-function embrace(t){
+function embrace(t,scene){
  // Work in the same 360 by 450 paper frame as the window.
  ctx.save();ctx.translate(-126,-320);ctx.scale(.7,.7)
  const join=smooth((t-.2)/2.1),breath=sin(t*1.55)
@@ -165,8 +165,21 @@ function embrace(t){
  ctx.save();ctx.globalAlpha=.27+.09*sin(.83*t)
  oval(148+15*sin(t*.51),164,139,180,'#ffd075',-.4)
  ctx.restore()
- silk('M0 432Q136 398 360 403V450H0Z','#191725')
- silk('M21 0L28 0L26 450H20Z','#201822')
+ // Curved paper folds frame the same landing place on both visits.
+ for(const side of [-1,1]){
+  ctx.save();ctx.translate(side===1?0:360,0);ctx.scale(side,1)
+  silk('M0 0 Q57 68 27 189 Q12 264 70 373 L0 408Z',wash(0,0,50,330,'#21182f','#81233c','#251832'))
+  silk('M0 80 Q34 220 8 338 L0 362Z','#b74339')
+  hairline('M1 4 Q53 84 26 189 Q12 269 69 373','#f9b467',1.2)
+  ctx.restore()
+ }
+ silk('M0 375 Q180 366 360 375 V450 H0Z',wash(0,370,0,450,'#e99b59','#96343b','#231b34'))
+ silk('M0 392 Q180 384 360 392 V450 H0Z','#201933')
+ hairline('M0 391 Q180 383 360 391','#ffd48b',1.6)
+ for(let j=0;j<44;j++){
+  const x=j*8.4
+  circle(x,404+5*sin(j*.32),1.5+sin(j*.85),j%3?'#dc6547':'#ffd38a')
+ }
  // Reflected sparks slowly open, fall and vanish.
  const phase=(t+.8)%5.4/5.4
  ctx.save();ctx.translate(311,49);ctx.globalAlpha=smooth(phase*8)*(1-smooth((phase-.52)/.36))
@@ -177,7 +190,8 @@ function embrace(t){
   circle(x,y,.86,'#ffe59d')
  }
  ctx.restore()
- ctx.save();ctx.translate(30,9);ctx.scale(.93,.96)
+ if(scene.scene===3){ctx.restore();return}
+ ctx.save();ctx.translate(42,17);ctx.scale(.85,.85)
  // Both figures settle toward the same shoulder, feet anchored.
  const apart=1-join
  ctx.transform(1,0,-sway/425,1+breath*.004,sway,-breath*1.7)
@@ -256,7 +270,7 @@ const miniatures=[dance,embrace,reachStars,visitor]
 // Paint a fine pigment grain into the shadows, with a little reflected
 // light around the edges. The texture stays still as the actors move.
 let stageInk,grain
-function shadows(scene,t){
+function shadows(scene,t,paintScene=miniatures[scene.scene]){
  if(!stageInk){
   stageInk=layer(756,975)
   stageInk.scale(3,3);stageInk.translate(126,324)
@@ -275,7 +289,7 @@ function shadows(scene,t){
  try{
   ctx=stageInk
   ctx.clearRect(-126,-324,252,325)
-  miniatures[scene.scene](t,scene)
+  paintScene(t,scene)
   ctx.save()
   ctx.globalCompositeOperation='source-atop'
   ctx.fillStyle=grain;ctx.fillRect(-126,-324,252,325)
@@ -302,25 +316,36 @@ function tinyStory(now,scene=story){
  ctx.lineJoin='round';ctx.lineCap='round'
  ctx.globalAlpha=f
  ctx.beginPath();ctx.rect(-180,-225,360,450);ctx.clip()
- if(scene.scene===1){
+ if(i===1){
   ctx.save();ctx.scale(1/.7,1/.7);ctx.translate(0,162.5)
-  shadows(scene,t)
+  shadows(scene,t,embrace)
   ctx.restore()
- }else{
- roomGround(i,t)
+ }else roomGround(i,t)
+ if(i!==1||cat){
  ctx.save()
- const base=cat?[146,164,181][i]:[151,180,225][i]
+ const base=cat?[146,154,181][i]:[151,180,225][i]
  const zoom=cat?1.56:[1.17,1.39,1.29][i]
  ctx.translate(0,base);ctx.scale(zoom,zoom)
  if(cat){
   scene.catMap=ctx.getTransform().inverse()
   ctx.beginPath();ctx.rect(-126,-324,252,325);ctx.clip()
-  oval(0,2,99,5.1,'#24182e')
-  hairline('M-84 1 Q0 -2 84 1','#f4b355',1.35)
+  if(i===1)oval(-18,0,63,2.2,'#36172b99')
+  else{
+   oval(0,2,99,5.1,'#24182e')
+   hairline('M-84 1 Q0 -2 84 1','#f4b355',1.35)
+  }
  }
  shadows(scene,t)
  ctx.restore()
- roomFront(i,t)
+ if(i!==1)roomFront(i,t)
+ }
+ if(i===1){
+  for(const side of [-1,1]){
+   ctx.save();ctx.scale(side,1);ctx.translate(0,2*sin(t*.73))
+   silk('M181 104 Q151 143 132 172 Q100 210 20 228 H185Z',wash(148,139,165,221,'#ffc274','#d44532','#65253c'))
+   hairline('M180 113 Q142 212 63 222','#ffbe73',1.3)
+   ctx.restore()
+  }
  }
  ctx.strokeStyle='#ffe6a69e';ctx.lineWidth=.8;ctx.strokeRect(-179,-224,358,448)
  ctx.restore()
