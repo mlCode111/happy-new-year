@@ -11,9 +11,32 @@ function hairline(path,color=burnish,weight=.65){
  ctx.lineCap='round';ctx.strokeStyle=color;ctx.lineWidth=weight
  ctx.stroke(new Path2D(path))
 }
+function kissExpression({lid,smile,kiss},wave){
+ const skin=wash(-5,10,14,-4,'#713644',wave?'#e69769':'#d08554','#ffda98')
+ const corner=7.5-2.2*smile
+ const mouth=7.7+2.3*kiss-1.1*smile
+ const lip=12.05+.8*kiss
+ cut(`M-9 24 Q-4 14 -9 7 C-21 -6 -10 -22 4 -17 Q14 -15 12 -6 Q11 -3 15 1.8 Q16 3.1 12.2 3.6 Q11.6 5 12.2 5.8 Q${lip+.6} 6.4 ${lip} 7 Q${lip+.4} 8.5 11 9 Q11.2 14 5 13 Q0 13 6 24Z`,skin)
+ oval(4,2-smile,4.1,2.4,'#d949423b',-.25)
+ const open=1-lid,high=-2.1-3.9*open+.35*smile
+ hairline(`M4 -7 Q7 ${-9.7+.8*lid} 10.7 -7.3`,'#623037',wave?.76:1.1)
+ if(open>.03){
+  ctx.save();ctx.globalAlpha*=open
+  oval(8.3,-3.8,2.35,open*.95,'#ffe4bc')
+  oval(9,-3.8+(wave?-.12:.16),1,open*1.08,'#301725')
+  ctx.restore()
+ }
+ hairline(`M5 -3.9 Q8.2 ${high} 11 -3.9`,'#341928',.95)
+ if(wave)hairline(`M6 ${-3.65-.55*open} Q5 -3.65 4.2 -4.65`,'#341928',.54)
+ hairline('M12 -3 Q13 0 15 2 Q15.5 3 12 3.6','#995039',.52)
+ cut(`M${mouth} ${corner} Q10.8 6.4 12 5.9 L${lip} 7 Q11.7 9.8 ${mouth} ${corner}`,wave?'#b03940':'#a04b3b')
+ hairline(`M${mouth} ${corner} Q10 7.8 ${lip} 7`,'#662632',.64)
+}
 function profile(x,y,side,scale,angle,style,closed=false){
  ctx.save();ctx.translate(x,y);ctx.scale(side*scale,scale);ctx.rotate(angle)
  const hair=style==='bun'||style==='wave'
+ if(typeof closed==="object")kissExpression(closed,hair)
+ else{
  // Forehead, lashes, bridge of the nose, lips and chin.
  cut('M-9 23 Q-5 12 -9 7 C-22 -6 -10 -23 4 -17 Q14 -15 13 -6 L12 -4 Q12 -2 16 2 Q17 3 13 4 L13 6 L12 7 L13 8 L11.6 9 Q12 15 5 13 L2 13 Q-1 18 6 24Z',velvet)
  hairline('M13 -8 Q13 -6 12 -4 Q12 -2 16 2 L13 4 M11 11 Q10 14 4 13','#cf8c66',.52)
@@ -28,6 +51,7 @@ function profile(x,y,side,scale,angle,style,closed=false){
   oval(10.2,-3.88,.7,.73,nightInk)
   cut('M5.8 -3.6 Q7.8 -5.2 10.2 -4.8 Q12.2 -4.3 14.6 -5.6 Q13 -3.8 10.6 -4 Q8.4 -4.5 5.8 -3.6',nightInk)
   if(hair)hairline('M11 -4.3 Q12.9 -4.2 13.8 -4.8 M10 -4.5 Q12 -4.7 13 -5.8',nightInk,.33)
+ }
  }
  if(hair){
   if(style==='wave')cut('M-11 -14 C-24 -8 -16 5 -23 14 C-32 31 -12 46 -29 60 Q-11 53 -5 24 L0 9Z',nightInk)
@@ -159,12 +183,16 @@ function embrace(t){
  // Meet at a shared lip position, then ease apart while holding hands.
  const kiss=smooth((t-1.38)/1.12)*(1-smooth((t-4.15)/1.3))
  function leanIn(side,scale,angle,style){
-  const a=blend(angle,side===1?.31:-.51,kiss)
+  const time=t+(side===1?0:.15)
+  const blink=1-smooth(Math.abs((time+(side===1?2.8:2.23))%(side===1?4.7:5.1)-3.45)/.16)
+  const lid=Math.max(blink,smooth((time-1.57)/.51)*(1-smooth((time-4.64)/.57)))
+  const smile=(1-kiss)*(.37+.18*sin(time*2)+.46*smooth((time-4.45)/.92))
+  const a=blend(angle+.046*sin(time*1.81)*side,side===1?.31:-.51,kiss)
   const dx=side*scale*(12.6*cos(a)-7*sin(a))
   const dy=scale*(12.6*sin(a)+7*cos(a))
   const hx=blend(side*(3+3*join),sway-1-(side===1?x:y)-dx,kiss)
   const hy=blend(-25+3*join,-9-(side===1?0:14)-dy,kiss)
-  profile(hx,hy,side,scale,a,style,kiss>.42)
+  profile(hx,hy,side,scale,a,style,{lid,smile,kiss})
   return [hx,hy]
  }
  ctx.save();ctx.translate(x,shoulder)
