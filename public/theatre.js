@@ -150,90 +150,42 @@ function dance(t){
  cut('M-11 -3 Q0 0 11 -3 L12 3 Q0 6 -12 3Z',burnish)
  ctx.restore()
 }
-function embrace(t,scene){
- // Work in the same 360 by 450 paper frame as the window.
- ctx.save();ctx.translate(-126,-320);ctx.scale(.7,.7)
- const join=smooth((t-.2)/2.1),breath=sin(t*1.55)
- const sway=join*5*sin(t*.93),wave=sin(t*1.24-.7)
- ctx.save();ctx.translate(180,225);roomGround(1,t);ctx.restore()
- // A luminous center echoes the other two windows.
- const glow=ctx.createRadialGradient(146,156,14,168,190,231)
- glow.addColorStop(0,'#fffacb')
- glow.addColorStop(.42,'#ffe78cde')
- glow.addColorStop(.76,'#ff9b3799')
- glow.addColorStop(1,'#ff553300')
- ctx.fillStyle=glow;ctx.fillRect(0,0,360,450)
- silk('M121 0H360V175Q250 113 121 0','#21103799')
- silk('M0 0L360 161L281 187Q164 98 0 14Z','#fff3ac55')
- // Curved paper folds frame the same landing place on both visits.
- for(const side of [-1,1]){
-  ctx.save();ctx.translate(side===1?0:360,0);ctx.scale(side,1)
-  silk('M0 0 Q57 68 27 189 Q12 264 70 373 L0 408Z',wash(0,0,50,330,'#28143b','#f44429','#391535'))
-  silk('M0 80 Q34 220 8 338 L0 362Z','#ff7950')
-  hairline('M1 4 Q53 84 26 189 Q12 269 69 373','#fce296',1.2)
-  ctx.restore()
- }
- silk('M0 375 Q180 366 360 375 V450 H0Z',wash(0,370,0,450,'#ffda68','#ff7427','#651230'))
- silk('M0 392 Q180 384 360 392 V450 H0Z','#1c0c2a')
- hairline('M0 391 Q180 383 360 391','#ffe39a',1.6)
- for(let j=0;j<44;j++){
-  const x=j*8.4
-  circle(x,404+5*sin(j*.32),1.5+sin(j*.85),j%3?'#ff9a34':'#ffe57e')
- }
- // Reflected sparks slowly open, fall and vanish.
- const phase=(t+.8)%5.4/5.4
- ctx.save();ctx.translate(311,49);ctx.globalAlpha=smooth(phase*8)*(1-smooth((phase-.52)/.36))
- for(let j=0;j<15;j++){
-  const a=j*2.4,r=(26+11*sin(j*7))*(1-Math.exp(-phase*8))
-  const x=cos(a)*r,y=sin(a)*r+35*phase*phase
-  hairline('M'+x*phase+' '+y*phase+' Q'+x*.65+' '+(y*.44-5)+' '+x+' '+y,'#ffd572',.64)
-  circle(x,y,.86,'#fff0b6')
- }
+function embrace(t){
+ const join=smooth((t-.2)/2.1)
+ const sway=3.3*sin(1.55*t)*join
+ const x=-39+14.8*join+sway,y=35-12.4*join+sway
+ const shoulder=-167+1.6*sin(t*1.7)
+ oval(0,-1,67,5,'#8a4b4077')
+ // One reaches out first, then the second settles against their shoulder.
+ ctx.save();ctx.translate(x,shoulder)
+ profile(3+3*join,-25+6*join,1,1.19,.14+.24*join,'short',join>.65)
+ cut('M-41 171 Q-22 120 -22 99 Q-24 65 -22 19 Q-25 -5 -9 -6 L8 -5 Q25 3 18 44 L23 104 L18 104 L21 170Z',brocade(0),'#391a27',1.6)
+ cut('M-12 -7 L3 -12 L16 3 L10 9Z','#492332')
+ hairline('M-13 -7 L8 7 L1 11 L13 37','#865043',1.2)
+ hairline('M-22 100 Q-7 104 19 100 M-10 107 L-12 168','#623546',.84)
+ for(let i=0;i<3;i++)circle(10,42+i*16,1.08,'#b97c50')
  ctx.restore()
- if(scene.scene===3){ctx.restore();return}
- ctx.save();ctx.translate(42,17);ctx.scale(.85,.85)
- // Both figures settle toward the same shoulder, feet anchored.
- const apart=1-join
- ctx.transform(1,0,-sway/425,1+breath*.004,sway,-breath*1.7)
- // Enlarge the original enamel tiles into two offset fields of color.
- const blue=brocade(0),red=brocade(1)
- blue.setTransform(new DOMMatrix().translate(100,100).rotate(-9).scale(.69))
- red.setTransform(new DOMMatrix().translate(143,226).rotate(18).scale(.73))
- ctx.save();ctx.transform(1,0,.033*apart,1,-14*apart,0)
- silk('M86 424Q59 368 82 268Q79 217 65 145Q42 78 104 44Q156 64 154 113L140 228Q108 339 139 423Z',blue)
- silk('M86 424Q35 324 123 192Q115 271 90 332Q78 360 86 424','#17102f99')
- silk('M86 424L101 417L122 426Z','#dba65d')
- ctx.save();ctx.translate(110,52);ctx.rotate(.12*join+.02*breath);ctx.translate(-110,-52)
- silk('M98 46L116 24L153 19L151 33L146 42L144 49L141 48L134 53L123 49L112 68Z','#ffbe75')
- silk('M97 47Q109 37 115 24C117 1 148 1 160 16Q177 35 152 36L154 24Q146 31 123 29Z','#221b1b')
- hairline('M139 34Q140 39 145 39','#321a24',1.2)
- ctx.restore();ctx.restore()
- ctx.save();ctx.transform(1,0,-.042*apart,1,18*apart,0)
- silk('M128 423L144 413L155 425L124 426Z','#e4a27e')
- // The head inclines as the shoulder comes to rest.
- ctx.save();ctx.translate(155,104);ctx.rotate(.18*apart-.018*breath);ctx.translate(-155,-104)
- silk('M149 109Q154 93 141 81L161 67L181 116Z','#c17d5a')
- silk('M125 54Q116 64 124 74L123 81L127 81L132 90Q140 89 155 75L160 60Z','#ffdbad')
- silk('M120 71C107 41 153 32 165 61Q170 78 181 77Q168 102 145 74Q131 60 124 58Z','#241a1b')
- oval(170,75,13,12,'#30211d')
- hairline('M127 73Q131 74 135 68','#321a24',1.2)
- ctx.restore()
- const tip=316+8*wave,hem=321+11*sin(t*1.24-1.3)
- silk(`M116 154 Q128 84 173 106 C203 133 151 168 159 208 Q166 306 ${tip} ${hem} Q264 439 147 426 Q72 320 116 154Z`,red)
- silk(`M173 109Q188 138 146 190 Q117 322 ${tip-57} ${hem+72} Q195 442 147 426 Q71 321 116 154 Q130 99 173 109`,'#e42a3025')
- silk('M117 167Q105 305 157 424Q91 349 108 254Z','#391535ac')
- silk('M144 136Q136 155 125 179L70 155Q77 177 126 197Q163 169 177 126Z','#ff9a34')
- ctx.restore()
- // His forearm closes over her sleeve.
- ctx.save();ctx.translate(0,apart*13+breath*.7)
- silk('M92 61Q47 110 78 155Q103 189 151 141L148 125Q86 159 95 119Q101 84 112 69Z',wash(77,80,145,146,'#191628','#391535'))
- silk('M148 125Q154 116 166 111L161 118Q176 113 182 117L165 121Q182 118 185 123L166 125Q183 125 184 129L165 129Q181 131 181 134Q164 131 151 141Z','#ffe2b8')
- ctx.restore()
- for(let i=0;i<4;i++){
-  ctx.save();ctx.translate(192+i*4,147-i*9+4*sin(t+i));ctx.rotate(.5+i)
-  ctx.fillStyle='#ffe788';ctx.globalAlpha=.62+.32*sin(t*2+i);ctx.fillRect(-1,-1,3,3);ctx.restore()
+ ctx.save();ctx.translate(y,shoulder+14)
+ profile(-3-3*join,-25+6*join,-1,1.08,-.28+.24*join,'wave',join>.65)
+ cut('M-19 164 Q-27 118 -14 65 Q-11 43 -18 26 Q-27 2 -6 -7 L10 -6 Q25 0 18 31 Q9 55 20 74 Q39 104 58 163Z',brocade(1),'#59233a',1.35)
+ for(let j=0;j<8;j++){
+  const u=j/7,px=4+17*sin(u*2),py=-34+33*u
+  circle(px,py,3.35,'#e8aa36');circle(px,py,2.45,j%2?'#b6321b':'#ffefad');circle(px,py,1,'#472238')
  }
- ctx.restore();ctx.restore()
+ cut('M-12 -8 C-7 5 20 4 23 -7 Q20 -14 11 -12Z','#913d36')
+ hairline('M-12 -8 Q9 5 23 -7','#dd8a52')
+ hairline('M-11 65 Q0 68 16 65 M1 70 Q-9 128 -16 155 M9 69 Q12 133 23 156','#97554b',.9)
+ ctx.restore()
+ const fold=smooth((t-.56)/1.68)
+ arm(y+8,shoulder+20,y-20,shoulder+24-13*fold,x+24-26*fold,shoulder+37-30*fold,-2.9,1.14,'#3a1e31')
+ arm(x-9,shoulder+12,x+4,shoulder+58-14*join,y-11+18*join,shoulder+56-14*join,-.45,1.31,'#201524')
+ const cuff=y-11+18*join
+ for(let j=0;j<3;j++){
+  const u=j*.2+.21
+  const px=blend(x+4,cuff,u),py=shoulder+58-14*join-2*u
+  circle(px,py,1.7,'#edb85d')
+ }
+ hairline('M'+(x-18)+' '+(shoulder+13)+' Q'+(x-11)+' '+(shoulder+53)+' '+(x+5)+' '+(shoulder+56-4*join),'#895242')
 }
 function reachStars(t){
  t=t%8.5
@@ -272,7 +224,7 @@ const miniatures=[dance,embrace,reachStars,visitor]
 // Paint a fine pigment grain into the shadows, with a little reflected
 // light around the edges. The texture stays still as the actors move.
 let stageInk,grain
-function shadows(scene,t,paintScene=miniatures[scene.scene]){
+function shadows(scene,t){
  if(!stageInk){
   stageInk=layer(756,975)
   stageInk.scale(3,3);stageInk.translate(126,324)
@@ -291,7 +243,7 @@ function shadows(scene,t,paintScene=miniatures[scene.scene]){
  try{
   ctx=stageInk
   ctx.clearRect(-126,-324,252,325)
-  paintScene(t,scene)
+  miniatures[scene.scene](t,scene)
   ctx.save()
   ctx.globalCompositeOperation='source-atop'
   ctx.fillStyle=grain;ctx.fillRect(-126,-324,252,325)
@@ -318,37 +270,20 @@ function tinyStory(now,scene=story){
  ctx.lineJoin='round';ctx.lineCap='round'
  ctx.globalAlpha=f
  ctx.beginPath();ctx.rect(-180,-225,360,450);ctx.clip()
- if(i===1){
-  ctx.save();ctx.scale(1/.7,1/.7);ctx.translate(0,162.5)
-  shadows(scene,t,embrace)
-  ctx.restore()
- }else roomGround(i,t)
- if(i!==1||cat){
+ roomGround(i,t)
  ctx.save()
- const base=cat?[146,154,181][i]:[151,180,225][i]
+ const base=cat?[146,164,181][i]:[151,180,225][i]
  const zoom=cat?1.56:[1.17,1.39,1.29][i]
  ctx.translate(0,base);ctx.scale(zoom,zoom)
  if(cat){
   scene.catMap=ctx.getTransform().inverse()
   ctx.beginPath();ctx.rect(-126,-324,252,325);ctx.clip()
-  if(i===1)oval(-18,0,63,2.2,'#36172b99')
-  else{
-   oval(0,2,99,5.1,'#24182e')
-   hairline('M-84 1 Q0 -2 84 1','#f4b355',1.35)
-  }
+  oval(0,2,99,5.1,'#24182e')
+  hairline('M-84 1 Q0 -2 84 1','#f4b355',1.35)
  }
  shadows(scene,t)
  ctx.restore()
- if(i!==1)roomFront(i,t)
- }
- if(i===1){
-  for(const side of [-1,1]){
-   ctx.save();ctx.scale(side,1);ctx.translate(0,2*sin(t*.73))
-   silk('M181 104 Q151 143 132 172 Q100 210 20 228 H185Z',wash(148,139,165,221,'#fff2ad','#ff6334','#391535'))
-   hairline('M180 113 Q142 212 63 222','#fff0aa',1.3)
-   ctx.restore()
-  }
- }
+ roomFront(i,t)
  ctx.strokeStyle='#ffe6a69e';ctx.lineWidth=.8;ctx.strokeRect(-179,-224,358,448)
  ctx.restore()
 }
