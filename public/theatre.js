@@ -203,6 +203,9 @@ function lovers(t,part){
  hairline('M355 406 Q370 416 373 439','#ffe6a2',1.3)
 }
 function embrace(t){
+ undertowPanel(t,true)
+}
+function undertowPanel(t,withCouple){
  // 648 x 810 artwork, fitted edge-to-edge to the shared window.
  ctx.save();ctx.scale(252/648,252/648);ctx.translate(-324,-810)
  const {angle,rise,part}=undertowPose(t)
@@ -223,10 +226,12 @@ function embrace(t){
   silk('M-5 -6 L4 -7 L6 4 L-4 6Z',j%3?'#fff7b6':'#ef9c23')
   ctx.restore()
  }
- ctx.save()
- ctx.translate(345,446+rise);ctx.rotate(angle);ctx.translate(-345,-446)
- lovers(t,part)
- ctx.restore()
+ if(withCouple){
+  ctx.save()
+  ctx.translate(345,446+rise);ctx.rotate(angle);ctx.translate(-345,-446)
+  lovers(t,part)
+  ctx.restore()
+ }
  // Long independent folds cross behind and in front of the hem.
  silk(`M-4 550 C123 ${617+13*drift} 223 534 257 501 Q232 598 -4 673Z`,'#ffbd77')
  silk(`M-4 685 C122 ${576+12*wave} 306 596 348 467 C345 608 105 669 67 816 H-4Z`,wash(172,541,221,760,'#8f1028','#d02227','#ff5831'))
@@ -283,7 +288,7 @@ const miniatures=[dance,embrace,reachStars,visitor]
 // Paint a fine pigment grain into the shadows, with a little reflected
 // light around the edges. The texture stays still as the actors move.
 let stageInk,grain
-function shadows(scene,t){
+function shadows(scene,t,backdrop=false){
  if(!stageInk){
   stageInk=layer(756,975)
   stageInk.scale(3,3);stageInk.translate(126,324)
@@ -302,10 +307,11 @@ function shadows(scene,t){
  try{
   ctx=stageInk
   ctx.clearRect(-126,-324,252,325)
-  miniatures[scene.scene](t,scene)
+  if(backdrop)undertowPanel(t,false)
+  else miniatures[scene.scene](t,scene)
   ctx.save()
   ctx.globalCompositeOperation='source-atop'
-  if(scene.scene===1)ctx.globalAlpha*=.55
+  if(backdrop||scene.scene===1)ctx.globalAlpha*=.55
   ctx.fillStyle=grain;ctx.fillRect(-126,-324,252,325)
   ctx.restore()
  }finally{ctx=panel}
@@ -330,14 +336,12 @@ function tinyStory(now,scene=story){
  ctx.lineJoin='round';ctx.lineCap='round'
  ctx.globalAlpha=f
  ctx.beginPath();ctx.rect(-180,-225,360,450);ctx.clip()
- const kiss=scene.scene===1
- if(!kiss)roomGround(i,t)
- if(i===1&&!kiss){
-  const halo=ctx.createRadialGradient(0,-47,8,0,-30,177)
-  halo.addColorStop(0,'#fff6be')
-  halo.addColorStop(.62,'#ffcf65dc')
-  halo.addColorStop(1,'#ff702900')
-  ctx.fillStyle=halo;ctx.fillRect(-180,-225,360,450)
+ if(i!==1)roomGround(i,t)
+ else if(cat){
+  ctx.save()
+  ctx.translate(0,225);ctx.scale(360/252,360/252)
+  shadows(scene,t,true)
+  ctx.restore()
  }
  ctx.save()
  const base=cat?[146,164,181][i]:[151,225,225][i]
@@ -351,17 +355,7 @@ function tinyStory(now,scene=story){
  }
  shadows(scene,t)
  ctx.restore()
- if(!kiss)roomFront(i,t)
- if(i===1&&!kiss){
-  for(const dir of [-1,1]){
-   ctx.save();ctx.scale(dir,1)
-   ctx.translate(0,3*sin(.76*t+dir))
-   silk('M184 33 Q152 175 28 230 H184Z',wash(155,85,100,231,'#ffbd66','#f44328','#5e193c'))
-   silk('M184 130 Q146 203 70 230 H184Z',wash(130,161,165,223,'#fa6a33','#32132d'))
-   hairline('M180 91 Q150 185 57 223','#ffe89e',1.1)
-   ctx.restore()
-  }
- }
+ if(i!==1)roomFront(i,t)
  ctx.strokeStyle='#ffe6a69e';ctx.lineWidth=.8;ctx.strokeRect(-179,-224,358,448)
  ctx.restore()
 }
