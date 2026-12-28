@@ -156,25 +156,29 @@ function embrace(t,scene){
  const join=smooth((t-.2)/2.1),breath=sin(t*1.55)
  const sway=join*5*sin(t*.93),wave=sin(t*1.24-.7)
  ctx.save();ctx.translate(180,225);roomGround(1,t);ctx.restore()
- silk('M0 0H360V450H0Z','#6c33112b')
- silk('M121 0H360V175Q250 113 121 0','#19162899')
- silk('M0 18Q132 74 91 298L0 378Z','#fff3ae44')
- silk('M0 395L360 153V450H0Z','#34223966')
- silk('M0 0L360 161L281 187Q164 98 0 14Z','#f6d37577')
+ // A luminous center echoes the other two windows.
+ const glow=ctx.createRadialGradient(146,156,14,168,190,231)
+ glow.addColorStop(0,'#fffacb')
+ glow.addColorStop(.42,'#ffe78cde')
+ glow.addColorStop(.76,'#ff9b3799')
+ glow.addColorStop(1,'#ff553300')
+ ctx.fillStyle=glow;ctx.fillRect(0,0,360,450)
+ silk('M121 0H360V175Q250 113 121 0','#21103799')
+ silk('M0 0L360 161L281 187Q164 98 0 14Z','#fff3ac55')
  // Curved paper folds frame the same landing place on both visits.
  for(const side of [-1,1]){
   ctx.save();ctx.translate(side===1?0:360,0);ctx.scale(side,1)
-  silk('M0 0 Q57 68 27 189 Q12 264 70 373 L0 408Z',wash(0,0,50,330,'#171d20','#885326','#342239'))
-  silk('M0 80 Q34 220 8 338 L0 362Z','#a98a39')
+  silk('M0 0 Q57 68 27 189 Q12 264 70 373 L0 408Z',wash(0,0,50,330,'#28143b','#f44429','#391535'))
+  silk('M0 80 Q34 220 8 338 L0 362Z','#ff7950')
   hairline('M1 4 Q53 84 26 189 Q12 269 69 373','#fce296',1.2)
   ctx.restore()
  }
- silk('M0 375 Q180 366 360 375 V450 H0Z',wash(0,370,0,450,'#d3ac51','#916021','#29251e'))
- silk('M0 392 Q180 384 360 392 V450 H0Z','#191f20')
+ silk('M0 375 Q180 366 360 375 V450 H0Z',wash(0,370,0,450,'#ffda68','#ff7427','#651230'))
+ silk('M0 392 Q180 384 360 392 V450 H0Z','#1c0c2a')
  hairline('M0 391 Q180 383 360 391','#ffe39a',1.6)
  for(let j=0;j<44;j++){
   const x=j*8.4
-  circle(x,404+5*sin(j*.32),1.5+sin(j*.85),j%3?'#e9972d':'#f7ce61')
+  circle(x,404+5*sin(j*.32),1.5+sin(j*.85),j%3?'#ff9a34':'#ffe57e')
  }
  // Reflected sparks slowly open, fall and vanish.
  const phase=(t+.8)%5.4/5.4
@@ -197,10 +201,10 @@ function embrace(t,scene){
  red.setTransform(new DOMMatrix().translate(143,226).rotate(18).scale(.73))
  ctx.save();ctx.transform(1,0,.033*apart,1,-14*apart,0)
  silk('M86 424Q59 368 82 268Q79 217 65 145Q42 78 104 44Q156 64 154 113L140 228Q108 339 139 423Z',blue)
- silk('M86 424Q35 324 123 192Q115 271 90 332Q78 360 86 424','#191628ce')
+ silk('M86 424Q35 324 123 192Q115 271 90 332Q78 360 86 424','#17102f99')
  silk('M86 424L101 417L122 426Z','#dba65d')
  ctx.save();ctx.translate(110,52);ctx.rotate(.12*join+.02*breath);ctx.translate(-110,-52)
- silk('M98 46L116 24L153 19L151 33L146 42L144 49L141 48L134 53L123 49L112 68Z','#e8ac74')
+ silk('M98 46L116 24L153 19L151 33L146 42L144 49L141 48L134 53L123 49L112 68Z','#ffbe75')
  silk('M97 47Q109 37 115 24C117 1 148 1 160 16Q177 35 152 36L154 24Q146 31 123 29Z','#221b1b')
  hairline('M139 34Q140 39 145 39','#321a24',1.2)
  ctx.restore();ctx.restore()
@@ -209,20 +213,20 @@ function embrace(t,scene){
  // The head inclines as the shoulder comes to rest.
  ctx.save();ctx.translate(155,104);ctx.rotate(.18*apart-.018*breath);ctx.translate(-155,-104)
  silk('M149 109Q154 93 141 81L161 67L181 116Z','#c17d5a')
- silk('M125 54Q116 64 124 74L123 81L127 81L132 90Q140 89 155 75L160 60Z','#f3c49a')
+ silk('M125 54Q116 64 124 74L123 81L127 81L132 90Q140 89 155 75L160 60Z','#ffdbad')
  silk('M120 71C107 41 153 32 165 61Q170 78 181 77Q168 102 145 74Q131 60 124 58Z','#241a1b')
  oval(170,75,13,12,'#30211d')
  hairline('M127 73Q131 74 135 68','#321a24',1.2)
  ctx.restore()
  const tip=316+8*wave,hem=321+11*sin(t*1.24-1.3)
  silk(`M116 154 Q128 84 173 106 C203 133 151 168 159 208 Q166 306 ${tip} ${hem} Q264 439 147 426 Q72 320 116 154Z`,red)
- silk(`M173 109Q188 138 146 190 Q117 322 ${tip-57} ${hem+72} Q195 442 147 426 Q71 321 116 154 Q130 99 173 109`,'#69232959')
- silk('M117 167Q105 305 157 424Q91 349 108 254Z','#342239ac')
- silk('M144 136Q136 155 125 179L70 155Q77 177 126 197Q163 169 177 126Z','#e9972d')
+ silk(`M173 109Q188 138 146 190 Q117 322 ${tip-57} ${hem+72} Q195 442 147 426 Q71 321 116 154 Q130 99 173 109`,'#e42a3025')
+ silk('M117 167Q105 305 157 424Q91 349 108 254Z','#391535ac')
+ silk('M144 136Q136 155 125 179L70 155Q77 177 126 197Q163 169 177 126Z','#ff9a34')
  ctx.restore()
  // His forearm closes over her sleeve.
  ctx.save();ctx.translate(0,apart*13+breath*.7)
- silk('M92 61Q47 110 78 155Q103 189 151 141L148 125Q86 159 95 119Q101 84 112 69Z',wash(77,80,145,146,'#191628','#342239'))
+ silk('M92 61Q47 110 78 155Q103 189 151 141L148 125Q86 159 95 119Q101 84 112 69Z',wash(77,80,145,146,'#191628','#391535'))
  silk('M148 125Q154 116 166 111L161 118Q176 113 182 117L165 121Q182 118 185 123L166 125Q183 125 184 129L165 129Q181 131 181 134Q164 131 151 141Z','#ffe2b8')
  ctx.restore()
  for(let i=0;i<4;i++){
@@ -340,7 +344,7 @@ function tinyStory(now,scene=story){
  if(i===1){
   for(const side of [-1,1]){
    ctx.save();ctx.scale(side,1);ctx.translate(0,2*sin(t*.73))
-   silk('M181 104 Q151 143 132 172 Q100 210 20 228 H185Z',wash(148,139,165,221,'#f6d684','#ae812e','#342239'))
+   silk('M181 104 Q151 143 132 172 Q100 210 20 228 H185Z',wash(148,139,165,221,'#fff2ad','#ff6334','#391535'))
    hairline('M180 113 Q142 212 63 222','#fff0aa',1.3)
    ctx.restore()
   }
