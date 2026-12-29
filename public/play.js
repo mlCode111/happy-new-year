@@ -54,12 +54,16 @@ function say(msg){
  el('poem').classList.add('show')
  poemTimer=setTimeout(()=>el('poem').classList.remove('show'),3700)
 }
+function wishCountdown(){
+ const left=threshold-localCount-remoteCount
+ return !started||solo||left<=0?'':left+' '+(left===1?'wish':'wishes')+' until a little magic'
+}
 function toggleBefore(){
  solo=!solo
  el('before').setAttribute('aria-pressed',solo)
  el('before').textContent=solo?'Together':'Beginning'
  document.body.classList.toggle('play',!solo)
- el('hint').textContent=''
+ el('hint').textContent=wishCountdown()
  el('save').hidden=solo;el('draw').hidden=solo
 }
 el('before').onclick=toggleBefore
@@ -98,7 +102,7 @@ function arrive(e,kind){
  }
  if(own)localCount++
  else remoteCount++
- if(!drawing)el('hint').textContent=solo?'':`${Math.min(localCount+remoteCount,10)} of 10 wishes · ${Math.max(0,10-localCount-remoteCount)} to the fireworks`
+ if(!drawing)el('hint').textContent=wishCountdown()
  if(!solo)setTimeout(()=>noise(e.p),reduce?0:730)
 }
 function connection(ok){
@@ -136,7 +140,7 @@ function mode(on){
  el('actions').hidden=on
  el('tools').hidden=!on
  el('launch').disabled=true
- el('hint').textContent=on?'Draw your firework':''
+ el('hint').textContent=on?'Draw your firework':wishCountdown()
 }
 el('draw').onclick=()=>mode(true)
 el('cancel').onclick=()=>mode(false)
