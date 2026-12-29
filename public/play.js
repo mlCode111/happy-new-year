@@ -663,8 +663,19 @@ function frame(t){
  requestAnimationFrame(frame)
 }
 el('save').onclick=()=>{
- const a=document.createElement('a')
- a.download='We-Are-Here.png';a.href=canvas.toDataURL();a.click()
+ const snapshot=canvas.toDataURL('image/png')
+ ++printing
+ el('edition').textContent='Preview'
+ el('print').src=snapshot
+ el('caption').textContent='Save this moment to your device?'
+ el('switch').hidden=true
+ el('download').disabled=false
+ el('download').onclick=()=>{
+  const a=document.createElement('a')
+  a.download='We-Are-Here.png';a.href=snapshot;a.click()
+  el('gallery').close()
+ }
+ el('gallery').showModal()
 }
 window.addEventListener('resize',build)
 build();requestAnimationFrame(frame)
