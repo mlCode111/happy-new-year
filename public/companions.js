@@ -116,7 +116,24 @@ function seatedFox(t,look,landscape=wide,aim=1.08){
  foxHead(t,look,283,615,.14-.045*(aim-1)-.055*look+.025*sin(t*.79),1,true)
  ctx.restore()
 }
-function prince(t,look,aim=1.13){
+function princePose(){
+ const left=greetingId===0?greetingUntil-clock():0
+ const age=3.6-left
+ const phase=(delay,duration,back)=>reduce?Number(left>0):
+  smooth(clamp((age-delay)/duration))*smooth(clamp(left/back))
+ const head=phase(0,.76,.88),body=phase(.13,.86,.68)
+ const pivot=Math.sin(Math.PI*body)
+ const sway=reduce?0:body*Math.sin(age*3.2)
+ return {head,body,pivot,sway,shift:2.6*body+3.1*pivot+.55*sway,
+  dip:2.3*pivot+.55*sway,tilt:.065*body+.085*pivot}
+}
+function turnShoulders(pose){
+ const {shift,dip,tilt,pivot}=pose
+ ctx.translate(shift,dip)
+ ctx.rotate(tilt)
+ ctx.scale(1-.19*pivot,1)
+}
+function prince(t,look,aim=1.13,pose=princePose()){
  ctx.save();ctx.translate(330+princeStep,581)
  const sage=wash(-14,43,16,40,'#899744','#cad269','#b3bf55','#819344')
  const skin='#f7c58a'
@@ -125,8 +142,11 @@ function prince(t,look,aim=1.13){
  cut('M-12 36 L13 36 Q13 67 18 95 Q11 98 3 96 L0 56 L-2 96 Q-10 98 -18 95 Q-12 61 -12 36Z',sage,outline,1.45)
  cut('M-12 39 L13 39 L12 45 Q1 42 -12 46Z M0 55 L5 86 L3 95Z','#63723888')
  hairline('M-9 66 L-12 91 M11 76 L13 91','#7e8c41',.9)
+ // Pivot above the belt. The feet stay rooted to the roof.
+ turnShoulders(pose)
  for(const side of [-1,1]){
   ctx.save();ctx.scale(side,1)
+  ctx.translate(11,9);ctx.rotate(-.09*pose.body+side*.19*pose.pivot-.035*pose.sway);ctx.translate(-11,-9)
   cut('M12 19 L19 20 L19 46 Q23 54 17 55 Q13 54 14 47Z',skin,outline,1.15)
   cut('M7 4 Q19 4 21 23 L12 25 L7 14Z',sage,outline,1.2)
   ctx.restore()
@@ -138,9 +158,9 @@ function prince(t,look,aim=1.13){
  // Back of the head, with just the right cheek catching the light.
  ctx.save();ctx.translate(2,-18)
  const remaining=greetingId===0?greetingUntil-clock():0
- const turn=reduce?Number(remaining>0):smooth(clamp((3.6-remaining)/.52))*smooth(clamp(remaining/.56))
- ctx.translate(-2*turn,turn)
- ctx.rotate((1-turn)*(.13-.05*(aim-1)-.065*look+.018*sin(t*.9))-.075*turn)
+ const turn=pose.head,arc=Math.sin(Math.PI*turn)
+ ctx.translate(-2*turn+2.5*arc,turn+2*arc+.6*pose.sway)
+ ctx.rotate((1-turn)*(.13-.05*(aim-1)-.065*look+.018*sin(t*.9))-.14*turn+.11*arc)
  ctx.save();ctx.globalAlpha*=1-turn
  cut('M6 -13 Q21 -14 20 1 Q20 11 9 14 L-6 11Z',wash(9,12,20,-5,'#e89c52','#ffda99','#fff0bd'),outline,1.2)
  ctx.restore()
@@ -152,11 +172,11 @@ function prince(t,look,aim=1.13){
  ctx.restore()
  if(turn>0){
   ctx.save()
-  ctx.translate(17*(1-turn),0)
-  ctx.scale(.14+.86*turn,1)
+  ctx.translate(16*(1-Math.sin(turn*Math.PI/2)),arc)
+  ctx.scale(.13+.87*Math.sin(turn*Math.PI/2),1)
   ctx.globalAlpha*=Math.min(1,turn*4)
   cut('M-16 -5 Q-18 2 -15 8 Q-10 17 0 17 Q12 17 16 6 L16 -7 L10 -4 L7 -11 Q4 -5 -3 -3 L-2 -9 Q-7 -3 -12 -2 L-11 -8Z',wash(-11,14,8,-8,'#eea35e','#ffda99','#fff0bd'),outline,1.1)
-  ctx.translate(3*(1-turn),0)
+  ctx.translate(4*(1-turn),0)
   for(const side of [-1,1]){
    circle(side*10,7,3,'#f4876166')
    if(!reduce&&Math.abs(remaining-2)<.09)hairline('M'+(side*7-2)+' 3 q2 1 4 0','#533321',1.4)
@@ -209,10 +229,14 @@ function companions(t){
  const aim=(dx,dy)=>Math.atan2(y+dy*size-starY,starX-x-dx*size)
  ctx.save()
  ctx.transform(1,0,-.055,1,.055*680,0)
+ const pose=princePose()
+ ctx.translate(330+princeStep,581)
+ turnShoulders(pose)
+ ctx.translate(-330-princeStep,-581)
  scarf(t)
  ctx.restore()
  playFox(t,look,aim(-49+foxStep,-73))
  ctx.transform(1,0,-.055,1,.055*680,0)
- prince(t,look,aim(princeStep,-115))
+ prince(t,look,aim(princeStep,-115),pose)
  ctx.restore()
 }
