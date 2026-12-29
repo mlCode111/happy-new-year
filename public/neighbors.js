@@ -129,8 +129,43 @@ function drawPerson(p,t,width=w){
   }
   ctx.restore()
  }
+ const left=trackingRoof&&greetingId===i+1?greetingUntil-clock():0
+ const turn=reduce?Number(left>0):smooth(clamp((3.6-left)/.45))*smooth(clamp(left/.5))
+ ctx.save()
+ ctx.translate(hx,hy)
+ ctx.rotate(turn*(wiggle*.12-facing*.07))
+ ctx.translate(-hx,-hy)
  winterHat(p,hx,hy,s,facing)
+ if(turn>0){
+  // Reveal the near cheek first, then bring the far eye around.
+  ctx.save()
+  ctx.translate(hx,hy)
+  ctx.scale(facing*s,s)
+  ctx.beginPath()
+  ctx.arc(0,0,4.55,0,Math.PI*2)
+  ctx.clip()
+  ctx.translate(4.5*(1-turn),.55)
+  ctx.scale(turn,1)
+  const skin=['#ffce99','#d99563','#f6b77f','#b87952','#ffdbad'][i%5]
+  ctx.beginPath()
+  ctx.moveTo(-3.9,-.35)
+  ctx.quadraticCurveTo(-4,4.1,0,4.1)
+  ctx.quadraticCurveTo(4,4.1,3.9,-.35)
+  ctx.quadraticCurveTo(0,-1.2,-3.9,-.35)
+  ctx.fillStyle=skin;ctx.fill()
+  for(const side of [-1,1]){
+   circle(side*2.55,1.6,.73,'#e8796588')
+   if(!reduce&&Math.abs(left-2.12)<.09)stroke([[side*1.6-.5,.68],[side*1.6+.5,.68]],ink,.44)
+   else circle(side*1.6,.56,.53,ink)
+  }
+  ctx.beginPath();ctx.moveTo(-1.23,1.96)
+  ctx.quadraticCurveTo(0,3.45,1.23,1.96)
+  ctx.strokeStyle='#672d30';ctx.lineWidth=.53;ctx.stroke()
+  ctx.restore()
+ }
+ ctx.globalAlpha*=1-turn
  stroke([[hx+facing*3.4*s,hy],[hx+facing*4.7*s,hy-settle*2.6*s]],'#ffcc86',1.65*s)
+ ctx.restore()
  for(const side of [-1,1]){
   const sx=cx+side*shoulder
   const point=p.point&&side===facing?settle*(.91+.09*sin(1.66*t+i)):0
