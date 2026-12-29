@@ -464,10 +464,30 @@ function trackRoom(now){
  }
 }
 
-function send(){
+function openSky(x,y){
+ if(!ground||x<0||x>w||y<0||y>=place([0,wide?.46:.45])[1])return false
+ for(const [id,p] of speakers){
+  if(id>=37)continue
+  const dy=Math.max(0,p.y-p.height-y,y-p.y)
+  if(Math.hypot(x-p.x,dy)<p.radius+13)return false
+ }
+ const s=stage.size
+ return Math.hypot(x-stage.x+(56-foxStep)*s,y-stage.y+44*s)>Math.max(38,73*s)
+}
+function send(endX,endY){
  if(!press)return
- const {line,x,y,time}=press
+ const {line,x,y,time,blocked}=press
  press=null
+ const [sx,sy]=line[0]
+ endX=endX??x*w
+ endY=endY??y*h
+ if(blocked||!openSky(endX,endY)||!openSky(sx,sy)){
+  if(!drawing&&clock()-time<.55&&Math.hypot(endX-sx,endY-sy)<11&&
+     line.every(([a,b])=>Math.hypot(a-sx,b-sy)<11)){
+   if(!greetAt(sx,sy))discover(sx,sy)
+  }
+  return
+ }
  if(drawing){
   strokes.push(line);el('launch').disabled=false
  }else{
@@ -487,7 +507,7 @@ function begin(x,y){
   return
  }
  if(solo){toggleBefore();return}
- press={x:x/w,y:y/h,time:clock(),line:[[x,y]]}
+ press={blocked:!openSky(x,y),x:x/w,y:y/h,time:clock(),line:[[x,y]]}
 }
 // Avoid a synthetic click on controls that appear under a released finger.
 canvas.addEventListener("touchstart",e=>e.preventDefault(),{passive:false})
@@ -502,6 +522,11 @@ canvas.onpointermove=e=>{
   return
  }
  if(!press||!e.isPrimary)return
+ if(press.blocked||!openSky(e.clientX,e.clientY)){
+  press.blocked=true
+  if(Math.hypot(e.clientX-press.line[0][0],e.clientY-press.line[0][1])>=11)press=null
+  return
+ }
  const x=clamp(e.clientX/w),y=clamp(e.clientY/h)
  const [lx,ly]=press.line.at(-1)
  if(Math.hypot(x*w-lx,y*h-ly)<2)return
@@ -511,9 +536,9 @@ canvas.onpointermove=e=>{
  press.x=x;press.y=y
  if(dust.length>600)dust.splice(0,dust.length-600)
 }
-canvas.onpointerup=e=>{if(e.isPrimary){if(story)story.petting=false;send()}}
+canvas.onpointerup=e=>{if(e.isPrimary){if(story)story.petting=false;send(e.clientX,e.clientY)}}
 canvas.onpointercancel=()=>{if(story)story.petting=false;press=null}
-canvas.onkeydown=e=>{if(!e.repeat&&e.code==='Space'){e.preventDefault();begin(w*.5,h*.5)}}
+canvas.onkeydown=e=>{if(!e.repeat&&e.code==='Space'){e.preventDefault();begin(...wishStar())}}
 canvas.onkeyup=e=>{if(e.code==='Space')send()}
 function sketch(line){
  ctx.save();ctx.shadowBlur=6;ctx.shadowColor='#ffae45'
@@ -693,12 +718,12 @@ function paint(now){
   ctx.fillStyle=wash(0,h*.4,0,h*.74,'#02071888','#02071840','#0207180c');ctx.fillRect(0,0,w,h)
   for(const line of strokes)sketch(line)
  }
- if(press)sketch(press.line)
+ if(press&&!press.blocked)sketch(press.line)
  if(!reduce)for(const [x,y,b,a] of dust){
   const u=(now-b)/2
   if(u<1)pin(ctx,x+u*22*sin(a),y+u*23*cos(a)+33*u*u,1.8+cos(a),'#ffd481',(1-u)**2)
  }
- if(press)gleam(ctx,press.x*w,press.y*h,10+17*Math.min(1,now-press.time),'#ffb272',1)
+ if(press&&!press.blocked)gleam(ctx,press.x*w,press.y*h,10+17*Math.min(1,now-press.time),'#ffb272',1)
 }
 let lastFrame=-100
 function frame(t){
