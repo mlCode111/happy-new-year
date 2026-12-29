@@ -90,6 +90,32 @@ function printSky(lights,year){
  for(const x of [225,715])gleam(g,x,215,10,'#ffc064',1)
  return g.canvas.toDataURL()
 }
+// Keep one clean frame between blooms, without encoding PNGs during play.
+let bloomFrame, capturedBirth=-Infinity
+function rememberBloom(now){
+ if(!started||solo||drawing||story||departing||press)return
+ let latest=capturedBirth
+ for(const list of [events,show]){
+  for(let i=list.length-1;i>=0;i--){
+   const e=list[i]
+   if(e.past)continue
+   if(e.birth<=latest||now-e.birth>2)break
+   if(reduce||now-e.birth>=1.43){latest=e.birth;break}
+  }
+ }
+ if(latest===capturedBirth)return
+ capturedBirth=latest
+ if(!bloomFrame)bloomFrame=document.createElement('canvas')
+ if(bloomFrame.width!==canvas.width)bloomFrame.width=canvas.width
+ if(bloomFrame.height!==canvas.height)bloomFrame.height=canvas.height
+ bloomFrame.getContext('2d').drawImage(canvas,0,0)
+}
+function keepsakeFrame(){
+ const now=clock()
+ const visible=e=>!e.past&&now-e.birth>=1.15&&now-e.birth<=2.15
+ if(!bloomFrame||(!solo&&!drawing&&!story&&!departing&&!press&&(reduce||show.some(visible)||events.some(visible))))return canvas
+ return bloomFrame
+}
 let printing=0
 async function openGallery(frozen){
  const id=++printing
@@ -98,16 +124,30 @@ async function openGallery(frozen){
  el('download').disabled=true
  el('caption').textContent='Gathering the stars…'
  el('keepsake').classList.remove('ready')
+ if(!frozen){
+  el('print').src=keepsakeFrame().toDataURL('image/png')
+  el('edition').textContent='Our shared sky'
+  el('caption').textContent='A moment from our sky'
+  el('switch').hidden=!editionYear
+  el('switch').textContent='Midnight edition'
+  el('switch').onclick=()=>openGallery(true)
+  el('download').disabled=false
+  el('download').onclick=()=>{
+   const a=document.createElement('a')
+   a.download='We-Are-Here.png';a.href=el('print').src;a.click()
+  }
+  return
+ }
  const image=portraits[0]
  if(!image.src)image.src='vertical.png'
  try{
   const [data]=await Promise.all([
-   fetch(frozen?'/midnight':'/lights',{signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).catch(()=>null),
+   fetch('/midnight',{signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).catch(()=>null),
    image.decode(),document.fonts.load('82px Dusk')
   ])
   if(id!==printing||!gallery.open)return
   const year=data?.year||new Date(data?.now||Date.now()).getUTCFullYear()+1
-  const lights=data?.lights?.length?data.lights:events
+  const lights=data?.lights||[]
   if(!lights.length)throw Error()
   el('print').src=printSky(lights,year)
   el('edition').textContent=frozen&&data?'Midnight · '+year:'Our shared sky'
