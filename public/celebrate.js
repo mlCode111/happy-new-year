@@ -54,22 +54,22 @@ function traceBurst(e,t){
  if(t<0||t>4.54)return
  const sparks=sparkCache.get(e.shape)||sharedSparks(e.shape)
  const scale=Math.min(w*.041,h*.023,w*Math.min(e.x,1-e.x)/8.4,h*e.y/8.4)
- renderShapeSparks(sparks,t+Math.min(.3,Math.max(0,t-1.5)),e.x*w,e.y*h,scale,e.tone)
+ renderShapeSparks(sparks,t,e.x*w,e.y*h,scale,e.tone,1)
 }
-function renderShapeSparks(sparks,age,cx,cy,scale,tone){
+function renderShapeSparks(sparks,age,cx,cy,scale,tone,hold=2.1){
  ctx.save()
  ctx.translate(cx,cy)
  ctx.globalCompositeOperation='lighter'
  for(const [x,y,a,b] of sparks){
   const u=age-a*.12
   if(u<=0)continue
-  const opacity=clamp((3.45+b*.96-u)/1.15)*(.81+.19*sin(10*u+a*tau))
+  const opacity=clamp((hold+1.35+b*.96-u)/1.15)*(.81+.19*sin(10*u+a*tau))
   if(!opacity)continue
   for(let j=0;j<4;j++){
    const v=u-j*.038
    if(v<=0)break
    const spread=1-Math.exp(-v*(5+a))
-   const fall=Math.max(0,v-2.1)**2
+   const fall=Math.max(0,v-hold)**2
    const X=scale*((x+.14*(a-.5))*spread+fall*(b-.5))
    const Y=scale*((y+.14*(b-.5))*spread-1.3*sin(pi*spread)+fall*(1.5+a))
    const r=Math.max(1,scale*.095)*(1+a*.65)
