@@ -188,11 +188,11 @@ function audience(now){
  const [ox,oy]=place([0,0]),[ex,ey]=place([1,1])
  const sx=(ex-ox)/(wide?1671:941),sy=(ey-oy)/(wide?941:1672)
  const scale=Math.min(sx*1.1,Math.max(sx*.78,sy))
- for(let i=entrances.length;i<36;i++){
-  const arrival=i<9?2.5+i:i<15?11:13+(i-15)*1.6
-  if(i>=9&&(finaleAt===null||(!reduce&&now-finaleAt<(i-9)*.45)))break
-  if(progress<.82*(-Math.expm1(-arrival/12))+.18*arrival/(arrival+27))break
-  entrances.push(now)
+ // The crowd fills the roofs by wish five, independently of the finale.
+ const crowd=[0,3,9,17,26,36][Math.min(5,localCount+remoteCount)]
+ const first=entrances.length
+ while(entrances.length<crowd){
+  entrances.push(now+(reduce?0:(entrances.length-first)*.045))
  }
  drawGatherings(now,roofs,ox,oy,sx,sy,scale,entrances,focus,reduce,w)
 }
