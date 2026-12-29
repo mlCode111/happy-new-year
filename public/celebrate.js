@@ -51,27 +51,6 @@ function traceBurst(e,t){
  }
  ctx.restore()
 }
-function newYearGreeting(t){
- if(t>=6.5||(!reduce&&t<.76))return
- const size=Math.min(w*.094,h*.079),y=h*.153
- ctx.save()
- ctx.globalCompositeOperation='source-over'
- ctx.globalAlpha=reduce?1:Math.min(1,(t-.76)/.46,(6.5-t)/1.25)
- ctx.translate(w/2,y)
- ctx.font='italic '+size+'px Georgia,serif'
- ctx.textAlign='center'
- ctx.textBaseline='middle'
- ctx.shadowColor='#070a22'
- ctx.shadowBlur=size*.3
- ctx.strokeStyle='#0b1029aa'
- ctx.lineWidth=size*.075
- ctx.strokeText('Happy New Year',0,0,w*.79)
- ctx.shadowColor='#ffae46'
- ctx.shadowBlur=size*.22
- ctx.fillStyle='#fff1bf'
- ctx.fillText('Happy New Year',0,0,w*.79)
- ctx.restore()
-}
 function finale(now){
  if(finaleAt===null&&localCount+remoteCount>=threshold&&progress>.53&&!solo&&!drawing){
   finaleAt=now;nextShell=now+1.35
@@ -95,7 +74,6 @@ function finale(now){
    explosion({x,y:[.34,.24,.37][i],key:'31415'+i,p:.27,tone:tones[i],
     shape:i===1?custom:null,auto:true},1.49)
   }
-  newYearGreeting(now-finaleAt)
   return
  }
  if(now>=nextShell){
@@ -111,5 +89,4 @@ function finale(now){
  }
  show=show.filter(e=>now-e.birth<4.5)
  for(const e of show)explosion(e,now-e.birth)
- newYearGreeting(now-finaleAt)
 }
