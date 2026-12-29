@@ -1,0 +1,13 @@
+{
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/lights",
+      "destination": "/api/lights"
+    },
+    {
+      "source": "/midnight",
+      "destination": "/api/lights?view=midnight"
+    }
+  ]
+}
