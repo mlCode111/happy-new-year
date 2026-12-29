@@ -137,14 +137,37 @@ function prince(t,look,aim=1.13){
  cut('M-6 -13 L-6 4 L6 4 L7 -13Z',skin,outline,1)
  // Back of the head, with just the right cheek catching the light.
  ctx.save();ctx.translate(2,-18)
- ctx.rotate(.13-.05*(aim-1)-.065*look+.018*sin(t*.9))
+ const remaining=greetingId===0?greetingUntil-clock():0
+ const turn=reduce?Number(remaining>0):smooth(clamp((3.6-remaining)/.52))*smooth(clamp(remaining/.56))
+ ctx.translate(-2*turn,turn)
+ ctx.rotate((1-turn)*(.13-.05*(aim-1)-.065*look+.018*sin(t*.9))-.075*turn)
+ ctx.save();ctx.globalAlpha*=1-turn
  cut('M6 -13 Q21 -14 20 1 Q20 11 9 14 L-6 11Z',wash(9,12,20,-5,'#e89c52','#ffda99','#fff0bd'),outline,1.2)
+ ctx.restore()
  const gold=wash(-9,16,5,-23,'#d98b1a','#ffc62b','#ffdf4a','#fff49a')
  ctx.save();ctx.transform(1,-.05*gust(t),.07*gust(t),1,0,0)
  cut('M-13 13 L-20 14 L-17 8 L-26 7 L-21 2 L-27 -3 L-21 -6 L-25 -13 L-17 -12 L-18 -20 L-10 -17 L-7 -25 L-1 -21 L5 -27 L7 -20 L15 -23 L14 -17 L22 -16 L18 -11 L23 -7 L18 -6 Q17 1 13 5 L16 8 L10 9 L9 15 L4 13 L0 17 L-5 14 L-12 18Z',gold,'#925818',1.25)
  cut('M-18 -7 L-12 -8 L-13 -14 L-7 -12 L-3 -19 L2 -15 L10 -18 L6 -12 L13 -11 Q1 -12 -6 -5 L-8 -9Z','#fff195')
  hairline('M-19 1 L-12 5 L-13 1 M-7 10 L-3 7 L-2 11 M5 9 Q10 6 11 1','#de941d',1)
  ctx.restore()
+ if(turn>0){
+  ctx.save()
+  ctx.translate(17*(1-turn),0)
+  ctx.scale(.14+.86*turn,1)
+  ctx.globalAlpha*=Math.min(1,turn*4)
+  cut('M-16 -5 Q-18 2 -15 8 Q-10 17 0 17 Q12 17 16 6 L16 -7 L10 -4 L7 -11 Q4 -5 -3 -3 L-2 -9 Q-7 -3 -12 -2 L-11 -8Z',wash(-11,14,8,-8,'#eea35e','#ffda99','#fff0bd'),outline,1.1)
+  ctx.translate(3*(1-turn),0)
+  for(const side of [-1,1]){
+   circle(side*10,7,3,'#f4876166')
+   if(!reduce&&Math.abs(remaining-2)<.09)hairline('M'+(side*7-2)+' 3 q2 1 4 0','#533321',1.4)
+   else{
+    circle(side*7,3,1.65,'#372535')
+    circle(side*7+.45,2.4,.48,'#fff7da')
+   }
+  }
+  hairline('M-4 9 Q0 13 4 9','#934629',1.4)
+  ctx.restore()
+ }
  ctx.restore()
  cut('M-11 -3 Q-2 1 8 -3 L11 5 Q2 9 -12 5Z','#ffd536','#965818',1.3)
  cut('M-12 -3 Q-21 0 -14 6 L-9 5 L-8 -2Z','#ffba19','#98541a',1.15)
