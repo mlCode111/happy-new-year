@@ -98,7 +98,7 @@ function arrive(e,kind){
  }
  if(own)localCount++
  else remoteCount++
- if(!drawing)el('hint').textContent=localCount+remoteCount===1?'Draw a shape. Lift to release.':''
+ if(!drawing)el('hint').textContent=solo?'':`${Math.min(localCount+remoteCount,10)} of 10 wishes · ${Math.max(0,10-localCount-remoteCount)} to the fireworks`
  if(!solo)setTimeout(()=>noise(e.p),reduce?0:730)
 }
 function connection(ok){
