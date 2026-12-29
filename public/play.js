@@ -290,7 +290,7 @@ const speakers=new Map()
 const bubble=document.createElement('div')
 bubble.setAttribute('role','status')
 bubble.dir='auto'
-bubble.style.cssText='position:fixed;z-index:12;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(92vw,370px);min-width:min(140px,90vw);padding:18px 32px;text-align:center;text-wrap:balance;color:#fff2cf;text-shadow:0 1px 4px #060923;font:italic 19px/1.32 Georgia,serif;overflow-wrap:anywhere;opacity:0;transition:opacity .2s'
+bubble.style.cssText='position:fixed;z-index:12;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(88vw,310px);min-width:min(112px,88vw);padding:14px 26px;text-align:center;text-wrap:balance;color:#fff2cf;text-shadow:0 1px 4px #060923;font:italic 16px/1.32 Georgia,serif;overflow-wrap:anywhere;opacity:0;transition:opacity .2s'
 const orbit=document.createElement('canvas')
 orbit.setAttribute('aria-hidden','true')
 orbit.style.cssText='position:absolute;inset:-12px auto auto -12px;z-index:-1;pointer-events:none'
@@ -320,7 +320,7 @@ function drawOrbit(width,height,tip,age){
  g.shadowColor='#ffa839';g.shadowBlur=5*scale
  for(let j=0;j<3;j++){
   const angle=[-2.18,-.32,2.37][j]+.036*sin(2*t+j)
-  const r=5+1.6*sin(t*3+j*2)
+  const r=4+1.3*sin(t*3+j*2)
   g.save();g.translate(a*cos(angle),b*sin(angle))
   g.fillStyle='#fff6d4';g.beginPath();g.moveTo(0,-r)
   for(let k=0;k<4;k++){g.quadraticCurveTo(.12*r,-.12*r,r,0);g.rotate(pi/2)}
@@ -331,7 +331,7 @@ function drawOrbit(width,height,tip,age){
  for(let j=0;j<4;j++){
   const u=j/3
   g.fillStyle='#ffe6a0';g.beginPath()
-  g.arc(blend(anchor,tip-x,u)+2*sin(pi*u),blend(rim,y+13,u),2.1-.47*j,0,tau);g.fill()
+  g.arc(blend(anchor,tip-x,u)+2*sin(pi*u),blend(rim,y+10,u),1.8-.4*j,0,tau);g.fill()
  }
  if(fade>0){
   g.globalAlpha=sin(pi*fade)
@@ -358,7 +358,7 @@ function followGreeting(){
  const width=bubble.offsetWidth
  const left=Math.max(8,Math.min(w-width-8,p.x+(p.lean||0)-width/2))
  bubble.style.left=left+'px'
- bubble.style.top=Math.max(6,p.y-p.height-bubble.offsetHeight-20)+'px'
+ bubble.style.top=Math.max(6,p.y-p.height-bubble.offsetHeight-16)+'px'
  const age=clock()-greetingUntil+3.6
  greetingText.style.opacity=reduce?1:1-smooth((age-3.03)/.48)
  drawOrbit(width,bubble.offsetHeight,p.x+(p.lean||0)-left,age)
