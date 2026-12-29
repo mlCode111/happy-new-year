@@ -612,24 +612,46 @@ function skyLevel(now){
  return .36*smooth(Math.min(1,count))+.64*(-Math.expm1(-count/5.5))
 }
 let previousFrame=0
+let greetingSparks
 function paintFinalGreeting(t){
- const size=Math.min(w*.094,h*.079),y=h*.19
+ // Let the opening volley unfold, then launch the shaped shell.
+ const age=reduce?1.4:t%18-1.25
+ if(age<0||age>5.2)return
+ const shell={x:.5,y:.34,tone:'#ffda87',p:.4,auto:true}
+ if(age<.76){explosion(shell,age);return}
+ if(!greetingSparks){
+  greetingSparks=[]
+  const lines=surpriseShapes()[wishPrints.findIndex(([name])=>name==='Happy New Year')]
+  for(const line of lines)for(let i=1;i<line.length;i++){
+   const [x,y]=line[i-1],dx=line[i][0]-x,dy=line[i][1]-y
+   const n=Math.ceil(Math.hypot(dx,dy)*4)
+   for(let j=0;j<=n;j++){
+    const k=j/n
+    greetingSparks.push([x+dx*k+.8,y+dy*k-8,Math.random(),Math.random()])
+   }
+  }
+ }
+ const scale=Math.min(w*.041,h*.023)
  ctx.save()
- ctx.globalCompositeOperation='source-over'
- ctx.globalAlpha=reduce?1:Math.min(1,.65+t)
- ctx.translate(w/2,y)
- ctx.font='italic '+size+'px Georgia,serif'
- ctx.textAlign='center'
- ctx.textBaseline='middle'
- ctx.shadowColor='#070a22'
- ctx.shadowBlur=size*.3
- ctx.strokeStyle='#0b1029'
- ctx.lineWidth=size*.1
- ctx.strokeText('Happy New Year',0,0,w*.79)
- ctx.shadowColor='#ffae46'
- ctx.shadowBlur=size*.22
- ctx.fillStyle='#fff1bf'
- ctx.fillText('Happy New Year',0,0,w*.79)
+ ctx.translate(w*.5,h*shell.y)
+ ctx.globalCompositeOperation='lighter'
+ for(const [x,y,a,b] of greetingSparks){
+  const u=age-.76-a*.12
+  if(u<=0)continue
+  const opacity=clamp((3.45+b*.96-u)/1.15)*(.81+.19*sin(10*u+a*tau))
+  if(!opacity)continue
+  for(let j=0;j<4;j++){
+   const v=u-j*.038
+   if(v<=0)break
+   const spread=1-Math.exp(-v*(5+a))
+   const fall=Math.max(0,v-2.1)**2
+   const X=scale*((x+.14*(a-.5))*spread+fall*(b-.5))
+   const Y=scale*((y+.14*(b-.5))*spread-1.3*sin(pi*spread)+fall*(1.5+a))
+   const r=Math.max(1,scale*.095)*(1+a*.65)
+   if(!j&&b>.72)haze(ctx,X,Y,r*5,shell.tone,opacity*.42)
+   pin(ctx,X,Y,r,b>.52?'#fff6dd':shell.tone,opacity*(1-j/4)**2)
+  }
+ }
  ctx.restore()
 }
 function paint(now){
