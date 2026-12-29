@@ -53,7 +53,15 @@ function traceBurst(e,t){
 }
 function finale(now){
  if(finaleAt===null&&localCount+remoteCount>=threshold&&progress>.53&&!solo&&!drawing){
-  finaleAt=now;nextShell=now+.4
+  finaleAt=now;nextShell=now+1.35
+  if(!reduce){
+   const opening=[[.12,.39,.08],[.22,.21,.24],[.34,.46,.12],[.5,.28,.53],[.66,.46,.12],[.78,.21,.24],[.88,.39,.08]]
+   const seed=100000+Math.floor(Math.random()*899990)
+   opening.forEach(([x,y,p],i)=>{
+    show.push({x,y,key:String(seed+i),p,tone:tones[i%tones.length],shape:null,birth:now,auto:true})
+   })
+   if(enabled)setTimeout(()=>{if(!solo&&!drawing)noise(.21)},760)
+  }
   say('Happy New Year')
   el('keepsake').classList.add('ready')
   el('hint').textContent=''
