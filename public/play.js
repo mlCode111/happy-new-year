@@ -476,7 +476,8 @@ function trackRoom(now){
  }
 }
 
-function openSky(x,y){
+function allowsStroke(x,y){
+ if(drawing)return true
  if(!ground||x<0||x>w||y<0||y>=place([0,wide?.46:.45])[1])return false
  for(const [id,p] of speakers){
   if(id>=37)continue
@@ -493,7 +494,7 @@ function send(endX,endY){
  const [sx,sy]=line[0]
  endX=endX??x*w
  endY=endY??y*h
- if(blocked||!openSky(endX,endY)||!openSky(sx,sy)){
+ if(blocked||!allowsStroke(endX,endY)||!allowsStroke(sx,sy)){
   if(!drawing&&clock()-time<.55&&Math.hypot(endX-sx,endY-sy)<11&&
      line.every(([a,b])=>Math.hypot(a-sx,b-sy)<11)){
    if(!greetAt(sx,sy))discover(sx,sy)
@@ -519,7 +520,7 @@ function begin(x,y){
   return
  }
  if(solo){toggleBefore();return}
- press={blocked:!openSky(x,y),x:x/w,y:y/h,time:clock(),line:[[x,y]]}
+ press={blocked:!allowsStroke(x,y),x:x/w,y:y/h,time:clock(),line:[[x,y]]}
 }
 // Avoid a synthetic click on controls that appear under a released finger.
 canvas.addEventListener("touchstart",e=>e.preventDefault(),{passive:false})
@@ -534,7 +535,7 @@ canvas.onpointermove=e=>{
   return
  }
  if(!press||!e.isPrimary)return
- if(press.blocked||!openSky(e.clientX,e.clientY)){
+ if(press.blocked||!allowsStroke(e.clientX,e.clientY)){
   press.blocked=true
   if(Math.hypot(e.clientX-press.line[0][0],e.clientY-press.line[0][1])>=11)press=null
   return
