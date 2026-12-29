@@ -362,7 +362,7 @@ function followGreeting(){
  const width=bubble.offsetWidth
  const left=Math.max(8,Math.min(w-width-8,p.x+(p.lean||0)-width/2))
  bubble.style.left=left+'px'
- bubble.style.top=Math.max(6,p.y-p.height-bubble.offsetHeight-16)+'px'
+ bubble.style.top=Math.max(6,p.y-p.height-(p.clearance||0)-bubble.offsetHeight-16)+'px'
  const age=clock()-greetingUntil+3.6
  greetingText.style.opacity=reduce?1:1-smooth((age-3.03)/.48)
  drawOrbit(width,bubble.offsetHeight,p.x+(p.lean||0)-left,age)
@@ -429,8 +429,20 @@ function greetAt(x,y){
 // Track actual walking positions only during the interactive sky render.
 const renderNeighbor=drawPerson
 drawPerson=function(p,t,width){
- if(trackingRoof&&p.opacity>.15)speakers.set(p.i+1,{x:p.x,y:p.y,height:p.height,radius:Math.max(15,p.height*.25)})
- renderNeighbor(p,t,width)
+ const id=p.i+1
+ let figure=p,clearance=0
+ if(trackingRoof&&id===greetingId){
+  const left=greetingUntil-clock()
+  const lift=reduce?Number(left>0):smooth(clamp((3.6-left)/.32))*smooth(clamp(left/.48))
+  const zoom=1+.75*lift
+  // Scale around the feet while keeping shared hand targets in world coordinates.
+  figure={...p,height:p.height*zoom,bob:p.bob*zoom,
+   feet:p.feet.map(([x,y])=>[p.x+(x-p.x)*zoom,y])}
+  clearance=figure.height*.34*lift
+ }
+ if(trackingRoof&&p.opacity>.15)speakers.set(id,{x:p.x,y:p.y,height:figure.height,clearance,radius:Math.max(15,figure.height*.25)})
+ renderNeighbor(figure,t,width)
+ p.shoulder=figure.shoulder
 }
 let trackingRoof=false
 function trackRoom(now){
