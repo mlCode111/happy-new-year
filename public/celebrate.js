@@ -54,7 +54,7 @@ function traceBurst(e,t){
  if(t<0||t>4.54)return
  const sparks=sparkCache.get(e.shape)||sharedSparks(e.shape)
  const scale=Math.min(w*.041,h*.023,w*Math.min(e.x,1-e.x)/8.4,h*e.y/8.4)
- renderShapeSparks(sparks,t,e.x*w,e.y*h,scale,e.tone)
+ renderShapeSparks(sparks,t+Math.min(.3,Math.max(0,t-1.5)),e.x*w,e.y*h,scale,e.tone)
 }
 function renderShapeSparks(sparks,age,cx,cy,scale,tone){
  ctx.save()
