@@ -1,52 +1,80 @@
 const digits='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
-// Encode an evenly spaced point cloud. Separate pen strokes stay separate.
+// Keep original stroke detail locally, with a compact point cloud for /lights.
+const sparkCache=new Map()
+function rememberShape(shape,sparks){
+ if(sparkCache.size>=48)sparkCache.delete(sparkCache.keys().next().value)
+ sparkCache.set(shape,sparks)
+ return sparks
+}
 function encode(lines){
- let dots=[],left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
- for(const line of lines){
-  for(let j=0;j<line.length;j++){
-   const [x,y]=line[j], [a,b]=line[j-1]||line[j]
-   const steps=Math.max(1,Math.ceil(Math.hypot(x-a,y-b)/3))
-   for(let k=1;k<=steps;k++)dots.push([a+(x-a)*k/steps,b+(y-b)*k/steps])
-   left=Math.min(x,left);right=Math.max(x,right);top=Math.min(y,top);bottom=Math.max(y,bottom)
-  }
+ let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity,total=0
+ for(const line of lines)for(let i=0;i<line.length;i++){
+  const [x,y]=line[i]
+  left=Math.min(x,left);right=Math.max(x,right);top=Math.min(y,top);bottom=Math.max(y,bottom)
+  if(i)total+=Math.hypot(x-line[i-1][0],y-line[i-1][1])
  }
  const span=Math.max(right-left,bottom-top)
  if(span<14)return null
  const cx=(left+right)/2,cy=(top+bottom)/2
+ const dots=[],spacing=Math.max(span/64,total/528)
+ for(const line of lines){
+  let next=0
+  for(let i=1;i<line.length;i++){
+   const [x,y]=line[i-1],dx=line[i][0]-x,dy=line[i][1]-y
+   const len=Math.hypot(dx,dy)
+   while(next<len){
+    dots.push([x+dx*next/len,y+dy*next/len])
+    next+=spacing
+   }
+   next-=len
+  }
+  if(line.length)dots.push(line.at(-1))
+ }
  const length=Math.min(144,dots.length)
  let shape=''
  for(let i=0;i<length;i++){
   const [x,y]=dots[Math.round(i*(dots.length-1)/(length-1))]
   shape+=digits[Math.round(31.5+61*(x-cx)/span)]+digits[Math.round(31.5+61*(y-cy)/span)]
  }
+ rememberShape(shape,dots.map(([x,y])=>[16*(x-cx)/span,16*(y-cy)/span,Math.random(),Math.random()]))
  return {shape,x:Math.min(.71,Math.max(.29,cx/w)),y:Math.min(.5,Math.max(.2,.30*unit/h,cy/h))}
 }
+function sharedSparks(shape){
+ const sparks=[]
+ for(let i=0;i<shape.length;i+=2){
+  const x=16*(digits.indexOf(shape[i])-31.5)/61,y=16*(digits.indexOf(shape[i+1])-31.5)/61
+  const [a,b]=sparks.at(-1)||[x,y]
+  const gap=Math.hypot(x-a,y-b)
+  const n=gap>0&&gap<1.2?Math.min(4,Math.ceil(gap*4)):1
+  for(let j=1;j<=n;j++)sparks.push([a+(x-a)*j/n,b+(y-b)*j/n,Math.random(),Math.random()])
+ }
+ return rememberShape(shape,sparks)
+}
 function traceBurst(e,t){
- if(t<0||t>3.55)return
- const color=e.tone,R=unit*(.38+.19*e.p)
- ctx.save();ctx.translate(e.x*w,e.y*h);ctx.globalCompositeOperation='lighter'
- haze(ctx,0,0,R*.65,color,.44*Math.exp(-3*t))
- seed=parseInt(e.key.slice(0,6),36)%2147483646+1
- const n=e.shape.length/2
- for(let i=0;i<Math.max(215,n*3);i++){
-  const k=(i%n)*2
-  const a=random()*tau,r=random()**2*R*.041
-  const x=R*(digits.indexOf(e.shape[k])-31.5)/61+r*cos(a)
-  const y=R*(digits.indexOf(e.shape[k+1])-31.5)/61+r*sin(a)
-  const u=t-.13*random(),life=2.1+1.35*random(),size=.7+2.1*random()
-  const drag=3.3+random()*2,drift=random()-.5
-  if(u<=0||u>=life)continue
-  const fade=clamp((life-u)/1.12)*(.72+.28*sin(9*u+a))
-  for(let j=0;j<5;j++){
-   const v=u-j*.041
-   if(v<0)break
-   const spread=1-Math.exp(-v*drag)
-   const fall=Math.max(0,v-1.32)**2
-   const X=x*spread+fall*R*.1*drift
-   const Y=y*spread+R*(fall*(.18+.11*drift)-.09*sin(spread*pi))
-   const opacity=fade*(1-j/5)**2
-   if(j===0&&i%8===0)haze(ctx,X,Y,9,color,opacity*.47)
-   pin(ctx,X,Y,size*(1-j*.13),j||i%4?color:'#fffadc',opacity)
+ if(t<0||t>4.54)return
+ const sparks=sparkCache.get(e.shape)||sharedSparks(e.shape)
+ const scale=Math.min(w*.041,h*.023,w*Math.min(e.x,1-e.x)/8.4,h*e.y/8.4)
+ renderShapeSparks(sparks,t,e.x*w,e.y*h,scale,e.tone)
+}
+function renderShapeSparks(sparks,age,cx,cy,scale,tone){
+ ctx.save()
+ ctx.translate(cx,cy)
+ ctx.globalCompositeOperation='lighter'
+ for(const [x,y,a,b] of sparks){
+  const u=age-a*.12
+  if(u<=0)continue
+  const opacity=clamp((3.45+b*.96-u)/1.15)*(.81+.19*sin(10*u+a*tau))
+  if(!opacity)continue
+  for(let j=0;j<4;j++){
+   const v=u-j*.038
+   if(v<=0)break
+   const spread=1-Math.exp(-v*(5+a))
+   const fall=Math.max(0,v-2.1)**2
+   const X=scale*((x+.14*(a-.5))*spread+fall*(b-.5))
+   const Y=scale*((y+.14*(b-.5))*spread-1.3*sin(pi*spread)+fall*(1.5+a))
+   const r=Math.max(1,scale*.095)*(1+a*.65)
+   if(!j&&b>.72)haze(ctx,X,Y,r*5,tone,opacity*.42)
+   pin(ctx,X,Y,r,b>.52?'#fff6dd':tone,opacity*(1-j/4)**2)
   }
  }
  ctx.restore()
@@ -87,6 +115,6 @@ function finale(now){
   nextShell=now+.93+Math.random()*.72
   if(enabled)setTimeout(()=>{if(!solo&&!drawing)noise(.15)},745)
  }
- show=show.filter(e=>now-e.birth<4.5)
+ show=show.filter(e=>now-e.birth<5.3)
  for(const e of show)explosion(e,now-e.birth)
 }
