@@ -612,6 +612,26 @@ function skyLevel(now){
  return .36*smooth(Math.min(1,count))+.64*(-Math.expm1(-count/5.5))
 }
 let previousFrame=0
+function paintFinalGreeting(t){
+ const size=Math.min(w*.094,h*.079),y=h*.19
+ ctx.save()
+ ctx.globalCompositeOperation='source-over'
+ ctx.globalAlpha=reduce?1:Math.min(1,.65+t)
+ ctx.translate(w/2,y)
+ ctx.font='italic '+size+'px Georgia,serif'
+ ctx.textAlign='center'
+ ctx.textBaseline='middle'
+ ctx.shadowColor='#070a22'
+ ctx.shadowBlur=size*.3
+ ctx.strokeStyle='#0b1029'
+ ctx.lineWidth=size*.1
+ ctx.strokeText('Happy New Year',0,0,w*.79)
+ ctx.shadowColor='#ffae46'
+ ctx.shadowBlur=size*.22
+ ctx.fillStyle='#fff1bf'
+ ctx.fillText('Happy New Year',0,0,w*.79)
+ ctx.restore()
+}
 function paint(now){
  const time=reduce?0:now
  const dt=Math.min(.1,Math.max(0,now-previousFrame))
@@ -644,6 +664,7 @@ function paint(now){
   }else explosion(e,reduce?4:now-e.birth)
  }
  if(!solo&&!drawing)duet(now)
+ if(finaleAt!==null&&!solo&&!drawing&&!story)paintFinalGreeting(now-finaleAt)
  if(story){tinyStory(now);return}
  if(departing){if(now-departing.exit<.35)tinyStory(now,departing);else departing=null}
  if(drawing){
