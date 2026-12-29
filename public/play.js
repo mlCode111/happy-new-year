@@ -312,6 +312,32 @@ function followGreeting(){
  bubble.style.top=Math.max(6,p.y-p.height-bubble.offsetHeight-10)+'px'
  bubbleTail.style.left=Math.max(10,Math.min(width-21,p.x+(p.lean||0)-left-5))+'px'
 }
+// Voice casting follows the speaker IDs, including the 36 roof neighbors.
+const feminineGreetings=new Set([2,5,6,8,9,12,14,15,17,19,21,22,24,27,30,32,34,35,37,39,40])
+function greetingCast(id,lang,voices){
+ const child=id===0||id===41
+ const role=child?'child':feminineGreetings.has(id)?'female':'male'
+ const locale=lang.toLowerCase(),language=locale.split('-')[0]
+ // Web Speech has no standard gender field. Use explicit labels and
+ // familiar system voice names, with the device's language as fallback.
+ function label(v){
+  const name=v.name||''
+  if(/\b(child|kid|boy|girl)\b/i.test(name))return 'child'
+  if(/\b(female|woman|samantha|victoria|zira|aria|jenny|tingting|xiaoxiao|monica|paulina|kyoko|yuna|amelie|audrey|anna|milena|luciana|alice|lekha|yelda|ioana|zosia|laura|catarina|daria|kalpana|heera|huihui|helena|sabina|susan|hortense|hazel|sara|damayanti|kanya|satu|joana|alva|tessa|moira|karen)\b/i.test(name))return 'female'
+  if(/\b(male|man|daniel|david|alex|mark|guy|thomas|paul|henri|jorge|diego|stefan|martin|luca|otoya|ichiro|yuri|pavel|felipe|rishi|kangkang|yunxi|aaron|fred|oliver|ravi|bruno|iván|juan|henrik|filip|kacper|andrei|milan|ivan)\b/i.test(name))return 'male'
+  return ''
+ }
+ let voice,best=-1
+ for(const v of voices){
+  const tag=v.lang.toLowerCase().replaceAll('_','-')
+  if(tag.split('-')[0]!==language)continue
+  const type=label(v)
+  const score=(tag===locale?2:0)+(type===role?8:!type?4:child&&type==='female'?3:0)
+  if(score>best){best=score;voice=v}
+ }
+ const matched=voice&&label(voice)===role
+ return {voice,pitch:matched?1:child?1.21:role==='female'?1.08:.89}
+}
 function greetAt(x,y){
  let best=Infinity,id=null
  for(const [key,p] of speakers){
@@ -335,8 +361,8 @@ function greetAt(x,y){
  if(greetingVoice&&synth&&window.SpeechSynthesisUtterance){
   const speech=new SpeechSynthesisUtterance(message)
   speech.lang=lang
-  const voices=synth.getVoices()
-  const voice=voices.find(v=>v.lang===lang)||voices.find(v=>v.lang.split(/[-_]/)[0]===lang.split('-')[0])
+  const {voice,pitch}=greetingCast(id,lang,synth.getVoices())
+  speech.pitch=pitch
   if(voice)speech.voice=voice
   speech.rate=.94
   greetingSpeech=speech
