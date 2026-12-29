@@ -290,9 +290,58 @@ const speakers=new Map()
 const bubble=document.createElement('div')
 bubble.setAttribute('role','status')
 bubble.dir='auto'
-bubble.style.cssText='position:fixed;z-index:12;pointer-events:none;max-width:min(78vw,320px);padding:9px 15px;border-radius:18px;background:#fff1d8;color:#16213b;box-shadow:0 3px 15px #04071866;font:17px/1.35 Georgia,serif;overflow-wrap:anywhere;opacity:0;transition:opacity .2s'
-const bubbleTail=document.createElement('span')
-bubbleTail.style.cssText='position:absolute;bottom:-5px;width:11px;height:11px;transform:rotate(45deg);background:inherit'
+bubble.style.cssText='position:fixed;z-index:12;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(92vw,370px);min-width:min(140px,90vw);padding:18px 32px;text-align:center;text-wrap:balance;color:#fff2cf;text-shadow:0 1px 4px #060923;font:italic 19px/1.32 Georgia,serif;overflow-wrap:anywhere;opacity:0;transition:opacity .2s'
+const orbit=document.createElement('canvas')
+orbit.setAttribute('aria-hidden','true')
+orbit.style.cssText='position:absolute;inset:-12px auto auto -12px;z-index:-1;pointer-events:none'
+const greetingText=document.createElement('span')
+bubble.append(orbit,greetingText)
+function drawOrbit(width,height,tip,age){
+ const g=orbit.getContext('2d'),scale=Math.min(3,window.devicePixelRatio||1)
+ const W=width+24,H=height+40
+ if(orbit.width!==Math.ceil(W*scale)||orbit.height!==Math.ceil(H*scale)){
+  orbit.width=Math.ceil(W*scale);orbit.height=Math.ceil(H*scale)
+  orbit.style.width=W+'px';orbit.style.height=H+'px'
+ }
+ g.setTransform(scale,0,0,scale,0,0)
+ g.clearRect(0,0,W,H)
+ g.save()
+ const x=width/2,y=height/2,a=x-4,b=y-3
+ g.translate(x+12,y+12)
+ const t=reduce?0:age,fade=reduce?0:smooth((t-3.03)/.57)
+ const blue=g.createRadialGradient(-8,5,1,0,0,a)
+ blue.addColorStop(0,'#292d56fa');blue.addColorStop(1,'#0a102beb')
+ g.globalAlpha=1-fade
+ g.fillStyle=blue;g.beginPath();g.ellipse(0,0,a,b,0,0,tau);g.fill()
+ for(const k of [-1,1]){
+  g.beginPath();g.ellipse(0,0,a+3*k,b-k,k*(.041+.009*sin(t*1.6)),0,tau)
+  g.lineWidth=k===1?.85:1.12;g.strokeStyle=k===1?'#edb958':'#ffdd88';g.stroke()
+ }
+ g.shadowColor='#ffa839';g.shadowBlur=5*scale
+ for(let j=0;j<3;j++){
+  const angle=[-2.18,-.32,2.37][j]+.036*sin(2*t+j)
+  const r=5+1.6*sin(t*3+j*2)
+  g.save();g.translate(a*cos(angle),b*sin(angle))
+  g.fillStyle='#fff6d4';g.beginPath();g.moveTo(0,-r)
+  for(let k=0;k<4;k++){g.quadraticCurveTo(.12*r,-.12*r,r,0);g.rotate(pi/2)}
+  g.fill();g.restore()
+ }
+ const anchor=Math.max(-.77*a,Math.min(.77*a,tip-x+5))
+ const rim=b*Math.sqrt(1-(anchor/a)**2)
+ for(let j=0;j<4;j++){
+  const u=j/3
+  g.fillStyle='#ffe6a0';g.beginPath()
+  g.arc(blend(anchor,tip-x,u)+2*sin(pi*u),blend(rim,y+13,u),2.1-.47*j,0,tau);g.fill()
+ }
+ if(fade>0){
+  g.globalAlpha=sin(pi*fade)
+  for(let i=0;i<34;i++){
+   const v=i*2.4
+   g.fillRect((a+9*fade)*cos(v),b*sin(v)-fade*(6+i%8),1+i%2,1+i%2)
+  }
+ }
+ g.restore()
+}
 document.body.append(bubble)
 let greetingId=null,greetingUntil=0,greetingVoice=true,greetingSpeech
 function stopGreeting(){
@@ -309,8 +358,10 @@ function followGreeting(){
  const width=bubble.offsetWidth
  const left=Math.max(8,Math.min(w-width-8,p.x+(p.lean||0)-width/2))
  bubble.style.left=left+'px'
- bubble.style.top=Math.max(6,p.y-p.height-bubble.offsetHeight-10)+'px'
- bubbleTail.style.left=Math.max(10,Math.min(width-21,p.x+(p.lean||0)-left-5))+'px'
+ bubble.style.top=Math.max(6,p.y-p.height-bubble.offsetHeight-20)+'px'
+ const age=clock()-greetingUntil+3.6
+ greetingText.style.opacity=reduce?1:1-smooth((age-3.03)/.48)
+ drawOrbit(width,bubble.offsetHeight,p.x+(p.lean||0)-left,age)
 }
 // Voice casting follows the speaker IDs, including the 36 roof neighbors.
 const feminineGreetings=new Set([2,5,6,8,9,12,14,15,17,19,21,22,24,27,30,32,34,35,37,39,40])
@@ -355,7 +406,7 @@ function greetAt(x,y){
  stopGreeting()
  const [lang,message]=greetings[id]
  greetingId=id;greetingUntil=clock()+3.6
- bubble.lang=lang;bubble.textContent=message;bubble.append(bubbleTail)
+ bubble.lang=lang;greetingText.dir='auto';greetingText.textContent=message
  followGreeting();bubble.style.opacity=1
  const synth=window.speechSynthesis
  if(greetingVoice&&synth&&window.SpeechSynthesisUtterance){
