@@ -659,7 +659,7 @@ function paint(now){
 }
 let lastFrame=-100
 function frame(t){
- if(ground&&t-lastFrame>30){speakers.clear();paint(t/1000);if(story)trackRoom(t/1000);followGreeting();lastFrame=t}
+ if(ground&&t-lastFrame>30){speakers.clear();paint(t/1000);if(typeof rememberBloom==="function")rememberBloom(t/1000);if(story)trackRoom(t/1000);followGreeting();lastFrame=t}
  requestAnimationFrame(frame)
 }
 el('save').onclick=()=>{
