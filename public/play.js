@@ -582,7 +582,7 @@ function explosion(e,t){
  }
  const age=t=reduce&&!e.auto?4:t-.76
  if(e.shape){
-  if(!reduce||e.auto||clock()-e.birth<3.5)traceBurst(e,reduce?1:age)
+  if(!reduce||e.auto||clock()-e.birth<4.54)traceBurst(e,reduce?1:age)
  }else if(!e.past&&age<3.4){
   ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter'
   haze(ctx,0,0,R,e.tone,.54*Math.exp(-3*t))
@@ -670,27 +670,7 @@ function paintFinalGreeting(t){
   }
  }
  const scale=Math.min(w*.041,h*.023)
- ctx.save()
- ctx.translate(w*.5,h*shell.y)
- ctx.globalCompositeOperation='lighter'
- for(const [x,y,a,b] of greetingSparks){
-  const u=age-.76-a*.12
-  if(u<=0)continue
-  const opacity=clamp((3.45+b*.96-u)/1.15)*(.81+.19*sin(10*u+a*tau))
-  if(!opacity)continue
-  for(let j=0;j<4;j++){
-   const v=u-j*.038
-   if(v<=0)break
-   const spread=1-Math.exp(-v*(5+a))
-   const fall=Math.max(0,v-2.1)**2
-   const X=scale*((x+.14*(a-.5))*spread+fall*(b-.5))
-   const Y=scale*((y+.14*(b-.5))*spread-1.3*sin(pi*spread)+fall*(1.5+a))
-   const r=Math.max(1,scale*.095)*(1+a*.65)
-   if(!j&&b>.72)haze(ctx,X,Y,r*5,shell.tone,opacity*.42)
-   pin(ctx,X,Y,r,b>.52?'#fff6dd':shell.tone,opacity*(1-j/4)**2)
-  }
- }
- ctx.restore()
+ renderShapeSparks(greetingSparks,age-.76,w*.5,h*shell.y,scale,shell.tone)
 }
 function paint(now){
  const time=reduce?0:now
