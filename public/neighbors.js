@@ -82,8 +82,13 @@ function drawPerson(p,t,width=w){
  const s=height/50
  const ink='#121527', {pants,sleeve}=p.outfit
  const sway=settle*(.46*sin(t*1.36+i)+.28*sin(t*.61-i))
- const hipY=y-18*s-bob
- const cx=x+(travel*dir*1.9+lean*3.6+sway)*s
+ // Keep feet planted and leave joined hands in place.
+ const elapsed=trackingRoof&&!reduce&&greetingId===i+1?clock()-greetingUntil+3.6:0
+ const act=Math.max(0,Math.min(1,elapsed/2.4))
+ const energy=act>0&&act<1?sin(Math.PI*act):0
+ const role=i%4, wiggle=energy*sin(act*Math.PI*8)
+ const hipY=y-18*s-bob+energy*(1.4+1.4*cos(act*Math.PI*8))*s
+ const cx=x+(travel*dir*1.9+lean*3.6+sway+wiggle*2.2)*s
  const cy=hipY-(16+.38*sin(t*1.83+i))*s
  const shoulder=(5.1-travel*2.9)*s
  for(const [fx,fy] of feet){
@@ -96,6 +101,34 @@ function drawPerson(p,t,width=w){
  const hx=cx+(lean*1.6+dir*(1.6-2.6*settle))*s,hy=cy-9*s+Math.abs(lean)*s
  stroke([[cx,cy],[hx,hy]],ink,4*s)
  const facing=travel>.35?dir:(x<width*.54?1:-1)
+ if(energy){
+  ctx.save()
+  ctx.translate(hx,hy)
+  ctx.scale(s*energy,s*energy)
+  for(const d of [-1,1]){
+   if(role===0){
+    // Floppy rabbit ears
+    const ear=[[3*d,-5],[5*d+wiggle*3,-15],[7*d+wiggle*6,-21+3*d*wiggle]]
+    stroke(ear,'#ffe5ca',5)
+    stroke(ear,'#ef8e8a',2)
+   }else if(role===1){
+    const tip=[d*10+wiggle*5,-14+wiggle*d*4]
+    stroke([[d*3,-5],[d*9,-9],tip],'#ffdd87',1.5)
+    circle(...tip,3.6,d<0?'#71e3dd':'#ff8476')
+   }else if(role===2){
+    circle(d*5,-8+wiggle*d*2,5,'#ffe6b3')
+    circle(d*5+wiggle,-8+wiggle*d*2,2.7,'#743940')
+   }
+  }
+  if(role===3){
+   ctx.rotate(wiggle*.36)
+   ctx.fillStyle='#ef775d'
+   ctx.beginPath();ctx.moveTo(-7,-5);ctx.lineTo(0,-23);ctx.lineTo(7,-5);ctx.fill()
+   stroke([[-4,-11],[3,-15]],'#ffdc75',3)
+   circle(0,-23,3,'#fff3be')
+  }
+  ctx.restore()
+ }
  winterHat(p,hx,hy,s,facing)
  stroke([[hx+facing*3.4*s,hy],[hx+facing*4.7*s,hy-settle*2.6*s]],'#ffcc86',1.65*s)
  for(const side of [-1,1]){
@@ -103,6 +136,11 @@ function drawPerson(p,t,width=w){
   const point=p.point&&side===facing?settle*(.91+.09*sin(1.66*t+i)):0
   let tx=sx+(side*(2.6+12*point-2*travel)+step*side*dir*9)*s,ty=cy+(15-32*point-Math.abs(step)*2)*s
   const join=arms[side]
+  if(!join&&energy){
+   const lift=role===2?Math.abs(wiggle):energy
+   tx=blend(tx,sx+side*(12+4*wiggle)*s,lift)
+   ty=blend(ty,cy+(-10+6*wiggle*side)*s,lift)
+  }
   if(join){tx=blend(tx,join.x,join.f);ty=blend(ty,join.y,join.f)}
   const elbow=[(sx+tx)*.5-(side*1.1+dir*travel*2)*s,(cy+ty)*.5+(join?2*join.f:1.4)*s]
   stroke([[sx,cy],elbow,[tx,ty]],coat,sleeve*s)
