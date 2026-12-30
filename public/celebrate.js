@@ -79,9 +79,12 @@ function renderShapeSparks(sparks,age,cx,cy,scale,tone,hold=2.1){
  }
  ctx.restore()
 }
+let finaleReplay=[]
 function finale(now){
  if(finaleAt===null&&localCount+remoteCount>=threshold&&progress>.53&&!solo&&!drawing){
   finaleAt=now;nextShell=now+1.35
+  // Freeze the lineup so new wishes cannot extend or restart the show.
+  finaleReplay=events.filter(e=>!e.past).slice(0,threshold)
   if(!reduce){
    const opening=[[.12,.39,.08],[.22,.21,.24],[.34,.46,.12],[.5,.28,.53],[.66,.46,.12],[.78,.21,.24],[.88,.39,.08]]
    const seed=100000+Math.floor(Math.random()*899990)
@@ -97,21 +100,17 @@ function finale(now){
  if(finaleAt===null||solo||drawing)return
  if(reduce){
   // Hold a quiet, fully opened tableau for reduced-motion viewers.
-  const custom=events.findLast(e=>e.shape&&!e.past)?.shape
+  if(now-finaleAt>=6.45)return
+  const custom=finaleReplay.findLast(e=>e.shape)?.shape
   for(const [i,x] of [.23,.52,.78].entries()){
    explosion({x,y:[.34,.24,.37][i],key:'31415'+i,p:.27,tone:tones[i],
     shape:i===1?custom:null,auto:true},1.49)
   }
   return
  }
- if(now>=nextShell){
-  const shapes=events.filter(e=>e.shape&&!e.past)
-  const pattern=serial%3===1&&shapes.length?shapes[Math.floor(serial/3)%shapes.length].shape:null
-  const x=.2+.6*((serial*.618+.18)%1)
-  const key=(100000+Math.floor(Math.random()*900000)).toString()
-  const y=serial<2 ? .345 : Math.max(.27*unit/h,.18+.21*Math.random())
-  show.push({x:pattern ? .3+x*.4 : x,y,key,p:.24+.53*Math.random(),tone:tones[serial%tones.length],shape:pattern,birth:now,auto:true})
-  serial++
+ if(now>=nextShell&&serial<finaleReplay.length){
+  const wish=finaleReplay[serial++]
+  show.push({...wish,own:false,link:null,birth:now,auto:true})
   nextShell=now+.93+Math.random()*.72
   if(enabled)setTimeout(()=>{if(!solo&&!drawing)noise(.15)},745)
  }
