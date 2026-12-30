@@ -646,7 +646,8 @@ let previousFrame=0
 let greetingSparks
 function paintFinalGreeting(t){
  // Let the opening volley unfold, then launch the shaped shell.
- const age=reduce?1.4:t%18-1.25
+ if(t>6.45)return
+ const age=reduce?1.4:t-1.25
  if(age<0||age>5.2)return
  const shell={x:.5,y:.34,tone:'#ffda87',p:.4,auto:true}
  if(age<.76){explosion(shell,age);return}
