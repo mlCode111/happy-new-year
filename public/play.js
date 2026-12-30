@@ -58,15 +58,9 @@ function wishCountdown(){
  const left=threshold-localCount-remoteCount
  return !started||solo||left<=0?'':left+' '+(left===1?'wish':'wishes')+' until a little magic'
 }
-function toggleBefore(){
- solo=!solo
- el('before').setAttribute('aria-pressed',solo)
- el('before').textContent=solo?'Together':'Beginning'
- document.body.classList.toggle('play',!solo)
- el('hint').textContent=wishCountdown()
- el('save').hidden=solo;el('draw').hidden=solo
-}
-el('before').onclick=toggleBefore
+// Restart this tab only. Initial polling treats saved wishes as history.
+el('before').removeAttribute('aria-pressed')
+el('before').onclick=()=>window.location.reload()
 el('about').onclick=()=>document.querySelector('dialog').showModal()
 el('close').onclick=el('return').onclick=()=>document.querySelector('dialog').close()
 el('leave').onclick=closeStory
@@ -519,7 +513,6 @@ function begin(x,y){
   else closeStory()
   return
  }
- if(solo){toggleBefore();return}
  press={blocked:!allowsStroke(x,y),x:x/w,y:y/h,time:clock(),line:[[x,y]]}
 }
 // Avoid a synthetic click on controls that appear under a released finger.
