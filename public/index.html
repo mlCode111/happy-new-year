@@ -36,7 +36,15 @@ openingImage.fetchPriority = 'high'
 document.head.appendChild(openingImage)
 </script>
 <link rel="stylesheet" href="sky.css"><style>
-#language{position:absolute;left:calc(2vw + 46px);font:15px Georgia,"Songti SC",serif}
+header{opacity:1;align-items:center}
+#language{font:16px Georgia,"Kaiti SC",serif}
+#about{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid #ffdc9580;background:linear-gradient(115deg,#292339db,#0c132acf);border-radius:25px;color:#ffe8bb;padding:0 14px 0 10px;font:16px Georgia,serif;box-shadow:0 0 16px #ffcb7017}
+html:lang(zh) #about{font:17px var(--ink);letter-spacing:.06em}
+#about svg{width:25px;height:25px;fill:#ffe7a8;stroke:none;opacity:1;filter:drop-shadow(0 0 4px #ffb443aa)}
+#about:is(:hover,:focus-visible){border-color:#ffdd96;box-shadow:0 0 15px #ffc46542}
+#about:active{background:#473751}
+@media(prefers-reduced-motion:no-preference){#about svg{animation:guideStar 3.8s ease-in-out infinite}}
+@keyframes guideStar{50%{transform:scale(.87);opacity:.78}}
 html:lang(zh){--ink:"LXGW WenKai","Kaiti SC",KaiTi,"STKaiti",serif}
 html:lang(zh) :is(h1,h2,dialog p,em,#hint,#sceneName,#poem,#pat,.kicker,footer button,dialog button,#leave){
  font-family:var(--ink);font-weight:400;font-style:normal;letter-spacing:.035em;line-height:1.6
@@ -53,7 +61,7 @@ html:lang(zh) dialog p:last-of-type em{white-space:pre-line}
 <canvas tabindex="0" aria-label="The Little Prince and his fox watch the sky from a rooftop. Tap, hold, or trace a shape to launch a wish. Use Space on a keyboard."></canvas>
 <header>
 <button id="language" lang="zh-Hans">中文</button>
-<button id="about" aria-label="About this sky"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7v1"/></svg></button>
+<button id="about" aria-haspopup="dialog"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M12 1Q13.6 12 23 14Q13.6 16 12 27Q10.4 16 1 14Q10.4 12 12 1M23 1Q23.5 5 27 6Q23.5 7 23 11Q22.5 7 19 6Q22.5 5 23 1"/></svg><span>Poem &amp; Guide</span></button>
 <button id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10Z"/><path class="off" d="m16 10 5 5m-5 0 5-5"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button>
 </header>
 <div id="title"><h1>Make a wish</h1></div>
@@ -121,7 +129,7 @@ const chineseCopy={
  "Our shared sky": "我们的星空",
  "Save artwork": "保存画作",
  "The Little Prince and his fox watch the sky from a rooftop. Tap, hold, or trace a shape to launch a wish. Use Space on a keyboard.": "小王子和狐狸在屋顶仰望星空。轻点、长按或画出形状来放烟花，也可以按空格键。",
- "About this sky": "关于这片星空",
+ "Poem & Guide": "诗与玩法",
  "Sound": "声音",
  "Firework color": "烟花颜色",
  "Close": "关闭",
