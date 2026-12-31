@@ -1,3 +1,12 @@
+function skyChinese(){return document.documentElement.lang.startsWith('zh')}
+function skyText(en){return skyChinese()?chineseCopy[en]||en:en}
+// 新年快乐, drawn as individual firework strokes in a square.
+const newYearStrokes=[
+ '13 1 16 5','4 8 26 8','8 11 11 17','22 11 18 17','2 18 26 18','4 25 25 25','15 19 15 43 10 41','9 30 2 38','20 30 25 36','44 3 30 8 30 26 27 42','30 19 47 19','39 19 39 45',
+ '65 1 56 15','63 7 96 7','62 19 94 19','63 19 63 31','54 31 99 31','78 8 78 46',
+ '5 65 2 76','15 64 19 71','11 54 11 98','22 64 40 64 40 79','18 79 47 79','31 54 31 75 Q 31 90 18 98','32 79 Q 37 91 47 97',
+ '92 54 62 60 58 76 98 76','79 63 79 98 72 96','67 83 55 94','88 83 99 94'
+]
 const el=id=>document.getElementById(id)
 const tones=['#ffbd70','#c7deff','#ff9982','#ffe7b8','#9cf4db','#d0adff']
 const screenID=Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('')
@@ -56,7 +65,7 @@ function say(msg){
 }
 function wishCountdown(){
  const left=threshold-localCount-remoteCount
- return !started||solo||left<=0?'':left+' '+(left===1?'wish':'wishes')+' until a little magic'
+ return !started||solo||left<=0?'':skyChinese()?`再许 ${left} 个愿，见证一点魔法`:left+' '+(left===1?'wish':'wishes')+' until a little magic'
 }
 // Restart this tab only. Initial polling treats saved wishes as history.
 el('before').removeAttribute('aria-pressed')
@@ -100,8 +109,8 @@ function arrive(e,kind){
 }
 function connection(ok){
  online=ok
- const hint='Touch the sky to make a wish. Wishes from different screens launched within three seconds of each other can spiral together. Open Draw to sketch a shape or choose Surprise. Click a character to say hello. Tap the fox twice. Visit a glowing window, then return for a secret.'
- const message=ok?hint:hint+' Sharing is offline.'
+ const hint=skyChinese()?'轻触夜空许愿。三秒内，来自不同屏幕的两个心愿会相伴盘旋，绽成一朵玫瑰。选择「绘制」画出自己的烟花，或试试「惊喜」。点点屋顶上的人，听一句新年祝福。轻拍狐狸两次，再去亮着灯的窗里看看，回来时或许会发现一个秘密。':'Touch the sky to make a wish. Wishes from different screens launched within three seconds of each other can spiral together. Open Draw to sketch a shape or choose Surprise. Click a character to say hello. Tap the fox twice. Visit a glowing window, then return for a secret.'
+ const message=ok?hint:hint+(skyChinese()?' 暂时无法分享心愿。':' Sharing is offline.')
  if(el('status').textContent!==message)el('status').textContent=message
 }
 async function poll(){
@@ -128,7 +137,7 @@ function mode(on){
  el('actions').hidden=on
  el('tools').hidden=!on
  el('launch').disabled=true
- el('hint').textContent=on?'Draw your firework':wishCountdown()
+ el('hint').textContent=on?skyText('Draw your firework'):wishCountdown()
 }
 el('draw').onclick=()=>mode(true)
 el('cancel').onclick=()=>mode(false)
@@ -182,7 +191,7 @@ const wishPrints=(()=>{
  ]
 })()
 function surpriseShapes(){
- return wishPrints.map(([, ...paths])=>paths.map(path=>{
+ return wishPrints.map(([name, ...paths])=>(skyChinese()&&name==='Happy New Year'?newYearStrokes:paths).map(path=>{
   const tokens=path.split(' ')
   let i=0
   const point=()=>[+tokens[i++],+tokens[i++]]
@@ -236,7 +245,7 @@ function browseShape(step){
  shapeIndex=(shapeIndex+step+shapes.length)%shapes.length
  strokes=placeShape(shapes[shapeIndex],w*.5,h*.4)
  shapeControls.hidden=false
- el('hint').textContent=wishPrints[shapeIndex][0]+' · '+(shapeIndex+1)+'/'+shapes.length
+ el('hint').textContent=skyText(wishPrints[shapeIndex][0])+' · '+(shapeIndex+1)+'/'+shapes.length
  el('launch').disabled=false
 }
 Array.from(shapeControls.children).forEach((button,i)=>{
@@ -259,7 +268,7 @@ function submit(x,y,p,lines){
  arrive(e,'mine')
  fetch('lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...e,screen:screenID})}).then(r=>{
   if(!r.ok)throw Error()
- }).catch(()=>{connection(false);say('This wish stays on your screen.')})
+ }).catch(()=>{connection(false);say(skyText('This wish stays on your screen.'))})
 }
 // Stable IDs follow the prince, the 36 walkers, then the five window visitors.
 const greetings=[
@@ -714,9 +723,9 @@ function frame(t){
 el('dismiss').onclick=()=>el('gallery').close()
 el('save').onclick=()=>{
  const snapshot=canvas.toDataURL('image/png')
- el('edition').textContent='Preview'
+ el('edition').textContent=skyText('Preview')
  el('print').src=snapshot
- el('caption').textContent='Save this moment to your device?'
+ el('caption').textContent=skyText('Save this moment to your device?')
  el('download').disabled=false
  el('download').onclick=()=>{
   const a=document.createElement('a')
@@ -727,3 +736,14 @@ el('save').onclick=()=>{
 }
 window.addEventListener('resize',build)
 build();requestAnimationFrame(frame)
+
+if(document.getElementById('language')){
+ const sceneTitles=stories.slice()
+ window.refreshSkyText=()=>{
+  sceneTitles.forEach((name,i)=>stories[i]=skyText(name))
+  greetingSparks=undefined
+  connection(ready?online:true)
+  el('hint').textContent=!started&&!drawing?skyText(openingHint):!drawing?wishCountdown():shapeControls.hidden?skyText('Draw your firework'):skyText(wishPrints[shapeIndex][0])+' · '+(shapeIndex+1)+'/'+wishPrints.length
+ }
+ setSkyLanguage(document.documentElement.lang)
+}
