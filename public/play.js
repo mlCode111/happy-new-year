@@ -1,7 +1,7 @@
 const el=id=>document.getElementById(id)
 const tones=['#ffbd70','#c7deff','#ff9982','#ffe7b8','#9cf4db','#d0adff']
 const screenID=Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('')
-let chosenColor,editionYear
+let chosenColor
 const tint=e=>tones[e.color??(parseInt(e.key.slice(0,4),36)%tones.length)]
 for(const [i,name] of ['Amber','Ice','Coral','Champagne','Jade','Lilac'].entries()){
  const b=document.createElement('button')
@@ -65,7 +65,6 @@ el('about').onclick=()=>document.querySelector('dialog').showModal()
 el('close').onclick=el('return').onclick=()=>document.querySelector('dialog').close()
 el('leave').onclick=closeStory
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeStory()})
-el('keepsake').onclick=()=>openGallery(false)
 function arrive(e,kind){
  if(seen.has(e.key))return
  seen.add(e.key)
@@ -114,13 +113,6 @@ async function poll(){
    last=Math.max(last,e.id)
    arrive(e,ready&&data.now-e.at<5000?'other':'past')
    if(ready)rememberMeeting(e,data.now)
-  }
-  if(data.edition && data.edition!==editionYear){
-   editionYear=data.edition
-   if(ready&&!drawing&&!solo){
-    el('keepsake').classList.add('ready')
-    if(started){say('Our midnight sky');openGallery(true)}
-   }
   }
   ready=true;connection(true)
  }catch{connection(false)}
@@ -716,16 +708,15 @@ function paint(now){
 }
 let lastFrame=-100
 function frame(t){
- if(stage&&t-lastFrame>30){speakers.clear();paint(t/1000);if(typeof rememberBloom==="function")rememberBloom(t/1000);if(story)trackRoom(t/1000);followGreeting();lastFrame=t}
+ if(stage&&t-lastFrame>30){speakers.clear();paint(t/1000);if(story)trackRoom(t/1000);followGreeting();lastFrame=t}
  requestAnimationFrame(frame)
 }
+el('dismiss').onclick=()=>el('gallery').close()
 el('save').onclick=()=>{
  const snapshot=canvas.toDataURL('image/png')
- ++printing
  el('edition').textContent='Preview'
  el('print').src=snapshot
  el('caption').textContent='Save this moment to your device?'
- el('switch').hidden=true
  el('download').disabled=false
  el('download').onclick=()=>{
   const a=document.createElement('a')
