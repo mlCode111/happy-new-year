@@ -94,7 +94,6 @@ function finale(now){
    if(enabled)setTimeout(()=>{if(!solo&&!drawing)noise(.21)},760)
   }
   el('poem').classList.remove('show')
-  el('keepsake').classList.add('ready')
   el('hint').textContent=''
  }
  if(finaleAt===null||solo||drawing)return
