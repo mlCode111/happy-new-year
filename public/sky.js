@@ -40,7 +40,11 @@ let skyShade
 function build(){
  const image=portraits[Number(innerWidth/innerHeight>1.06)]
  image.fetchPriority='high'
- if(!image.src)image.src=(image===portraits[0]?'vertical':'horizontal')+'.png'
+ if(!image.src){
+  const name=image===portraits[0]?'vertical':'horizontal'
+  image.onerror=()=>{image.onerror=null;image.src=name+'.png'}
+  image.src=name+'.webp'
+ }
  // A mobile resize can arrive after the PNG header but before its pixels.
  const readyToPaint=image.complete&&image.naturalWidth>0
  if(!readyToPaint)image.onload=build
