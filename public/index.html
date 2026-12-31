@@ -38,7 +38,7 @@ document.head.appendChild(openingImage)
 <link rel="stylesheet" href="sky.css"><style>
 header{opacity:1;align-items:center}
 #language{font:16px Georgia,"Kaiti SC",serif}
-#about{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #ffdc9580;background:linear-gradient(115deg,#292339db,#0c132acf);border-radius:50%;color:#ffe8bb;padding:0;font:16px Georgia,serif;box-shadow:0 0 16px #ffcb7017}
+#about{margin:0 auto 0 4px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #ffdc9580;background:linear-gradient(115deg,#292339db,#0c132acf);border-radius:50%;color:#ffe8bb;padding:0;font:16px Georgia,serif;box-shadow:0 0 16px #ffcb7017}
 #about svg{width:25px;height:25px;fill:#ffe7a8;stroke:none;opacity:1;filter:drop-shadow(0 0 4px #ffb443aa)}
 #about:is(:hover,:focus-visible){border-color:#ffdd96;box-shadow:0 0 15px #ffc46542}
 #about:active{background:#473751}
@@ -61,16 +61,16 @@ html:lang(zh) dialog p:last-of-type em{white-space:pre-line}
 #sharePhoto:disabled{opacity:.65}
 #photoURL{box-sizing:border-box;width:92%;margin:10px auto;background:#10172b;color:#ffe6b4;border:1px solid #ffda9766;border-radius:8px;font:16px system-ui;padding:8px}
 #gallery #caption{font:14px/1.45 system-ui;letter-spacing:normal;text-transform:none}
-#skyClock{position:fixed;pointer-events:none;white-space:nowrap;left:50%;transform:translateX(-50%);top:max(12svh,calc(max(14px,env(safe-area-inset-top)) + 49px));}
-#skyClock svg{display:block;width:auto;height:clamp(30px,4.4svh,42px);max-width:76vw;stroke:none;opacity:1;overflow:visible;filter:drop-shadow(0 0 2px #ffad4b99)}
+#skyClock{position:fixed;pointer-events:none;white-space:nowrap;left:50%;transform:translate(-50%,-50%);top:calc(max(14px,env(safe-area-inset-top)) + 22px);}
+#skyClock svg{display:block;width:auto;height:clamp(30px,4.4svh,42px);max-width:calc(96vw - 200px);stroke:none;opacity:1;overflow:visible;filter:drop-shadow(0 0 2px #ffad4b99)}
 #skyClock.lastSeconds svg{height:clamp(40px,6svh,64px)}
 @media(prefers-reduced-motion:no-preference){
  #skyClock .ember{animation:clockSpark 1.7s ease-in-out infinite alternate}
  @keyframes clockSpark{to{opacity:.42}}
 }
 .story #skyClock,.drawing #skyClock,#poem.show~#skyClock{display:none}
-@media(min-aspect-ratio:106/100){#skyClock{left:74%;top:22svh}}
-@media(max-height:580px) and (max-aspect-ratio:106/100){#skyClock{top:51svh}}
+
+
 </style></head>
 <body>
 <canvas tabindex="0" aria-label="The Little Prince and his fox watch the sky from a rooftop. Tap, hold, or trace a shape to launch a wish. Use Space on a keyboard."></canvas>
