@@ -8,6 +8,22 @@
     {
       "source": "/midnight",
       "destination": "/api/lights?view=midnight"
+    },
+    {
+      "source": "/one-sky",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/one-sky/lights",
+      "destination": "/api/lights"
+    },
+    {
+      "source": "/one-sky/midnight",
+      "destination": "/api/lights?view=midnight"
+    },
+    {
+      "source": "/one-sky/:asset*",
+      "destination": "/:asset*"
     }
   ]
 }
