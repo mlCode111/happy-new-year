@@ -5,9 +5,10 @@
     "pg": "8.16.3"
   },
   "devDependencies": {
-    "sharp": "0.34.5"
+    "sharp": "0.34.5",
+    "lxgw-wenkai-webfont": "1.7.0"
   },
   "scripts": {
-    "build": "node -e \"const sharp=require('sharp'); for(const n of ['public/vertical','public/horizontal']) sharp(n+'.png').webp({quality:89,effort:5}).toFile(n+'.webp')\""
+    "build": "node -e \"const sharp=require('sharp'); for(const n of ['public/vertical','public/horizontal']) sharp(n+'.png').webp({quality:89,effort:5}).toFile(n+'.webp')\" && node -e \"const fs=require('fs'),src='node_modules/lxgw-wenkai-webfont';fs.accessSync(src+'/style.css');fs.cpSync(src,'public/wenkai',{recursive:true})\""
   }
 }
