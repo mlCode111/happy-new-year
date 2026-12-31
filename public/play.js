@@ -101,7 +101,7 @@ function arrive(e,kind){
 }
 function connection(ok){
  online=ok
- const hint='Tap the sky to make a wish. Tap the fox twice. Tap a rooftop neighbor to say hello. Visit a glowing window, then tap it again for a surprise.'
+ const hint='Touch the sky to make a wish. Open Draw to sketch a shape or choose Surprise. Click a character to say hello. Tap the fox twice. Visit a glowing window, then return for a secret.'
  const message=ok?hint:hint+' Sharing is offline.'
  if(el('status').textContent!==message)el('status').textContent=message
 }
