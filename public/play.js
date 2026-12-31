@@ -392,7 +392,7 @@ function greetingCast(id,lang,voices){
 function greetAt(x,y){
  let best=Infinity,id=null
  for(const [key,p] of speakers){
-  if(!story&&x<stage.x-18*stage.size&&Math.hypot(x-stage.x+(56-foxStep)*stage.size,y-stage.y+44*stage.size)<Math.max(27,61*stage.size))return false
+  if(ground&&!story&&x<stage.x-18*stage.size&&Math.hypot(x-stage.x+(56-foxStep)*stage.size,y-stage.y+44*stage.size)<Math.max(27,61*stage.size))return false
   if(!!story!==(key>=37))continue
   const dx=x-p.x,dy=y-p.y
   // A diagonal segment follows each tilted figure from head to waist.
@@ -683,8 +683,8 @@ function paint(now){
  trackingRoof=true
  if(ground)audience(now)
  trackingRoof=false
- speakers.set(0,{x:stage.x+princeStep*stage.size,y:stage.y,height:137*stage.size,radius:Math.max(15,26*stage.size)})
- companions(time)
+ if(ground)speakers.set(0,{x:stage.x+princeStep*stage.size,y:stage.y,height:137*stage.size,radius:Math.max(15,26*stage.size)})
+ if(ground)companions(time)
  finale(now)
  if(!started||solo)heart(time)
  if(!solo)for(const e of events.slice(-24))filament(e,reduce?10:now-e.birth-.8)
