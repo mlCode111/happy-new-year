@@ -55,6 +55,12 @@ html:lang(zh) :is(.kicker,footer button,#return,#download,#leave){font-size:16px
 html:lang(zh) :is(#status,#caption){font:14px/1.85 system-ui,sans-serif;letter-spacing:.02em}
 html:lang(zh) #hint{font-size:clamp(17px,4.5vw,21px)}
 html:lang(zh) dialog p:last-of-type em{white-space:pre-line}
+#photoActions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#photoActions button{padding:0 12px;letter-spacing:.05em}
+#sharePhoto{background:#ffdfa7;color:#16162a;border-radius:28px;font:14px Georgia,serif}
+#sharePhoto:disabled{opacity:.65}
+#photoURL{box-sizing:border-box;width:92%;margin:10px auto;background:#10172b;color:#ffe6b4;border:1px solid #ffda9766;border-radius:8px;font:16px system-ui;padding:8px}
+#gallery #caption{font:14px/1.45 system-ui;letter-spacing:normal;text-transform:none}
 </style></head>
 <body>
 <canvas tabindex="0" aria-label="The Little Prince and his fox watch the sky from a rooftop. Tap, hold, or trace a shape to launch a wish. Use Space on a keyboard."></canvas>
@@ -87,7 +93,8 @@ html:lang(zh) dialog p:last-of-type em{white-space:pre-line}
 <div class="kicker" id="edition">Our shared sky</div>
 <img id="print" alt="A portrait of our wishes above the city">
 <small id="caption" aria-live="polite"></small>
-<button id="download">Save artwork</button>
+<div id="photoActions"><button id="download">Save artwork</button><button id="sharePhoto">Share link</button></div>
+<input hidden readonly id="photoURL" aria-label="Image link">
 </dialog>
 <script>
 const chineseCopy={
@@ -126,7 +133,7 @@ const chineseCopy={
  "Beneath one sky, both far and near.": "却能与你，共此一片星光。",
  "And so begins a new year.": "就这样，\n新的一年，悄然启航。",
  "Our shared sky": "我们的星空",
- "Save artwork": "保存画作",
+ "Image link":"图片链接", "Share link":"分享链接", "Save artwork": "保存画作",
  "The Little Prince and his fox watch the sky from a rooftop. Tap, hold, or trace a shape to launch a wish. Use Space on a keyboard.": "小王子和狐狸在屋顶仰望星空。轻点、长按或画出形状来放烟花，也可以按空格键。",
  "Poem & Guide": "诗与玩法",
  "Sound": "声音",
@@ -220,4 +227,65 @@ languageButton.onclick=()=>{
 }
 </script>
 <script defer src="sky.js?v=webp1"></script><script defer src="companions.js?v=early1"></script><script defer src="wardrobe.js"></script><script defer src="neighbors.js"></script><script defer src="celebrate.js?v=reset1"></script><script defer src="interiors.js"></script><script defer src="gallery.js"></script><script defer src="catSounds.js"></script><script defer src="visitor.js"></script><script defer src="theatre.js"></script><script defer src="pounce.js"></script><script defer src="discoveries.js"></script><script defer src="play.js?v=zhfinal2"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const button=el('sharePhoto'),field=el('photoURL'),caption=el('caption')
+ const label=(en,zh)=>skyChinese()?zh:en
+ const endpoint=new URL('photo',document.baseURI)
+ field.onclick=()=>field.select()
+ el('save').addEventListener('click',()=>{
+  const source=el('print').src
+  let link=''
+  field.hidden=true
+  field.value=''
+  button.disabled=false
+  button.textContent=label('Share link','分享链接')
+  caption.textContent=label('Anyone with the link can view this image for 30 days.','拥有链接的人可在 30 天内查看这张图片。')
+  const active=()=>button.onclick===share && el('gallery').open
+  async function share(){
+   if(!link){
+    button.disabled=true
+    button.textContent=label('Creating…','生成中…')
+    try{
+     const frame=new Image()
+     frame.src=source
+     await frame.decode()
+     const surface=document.createElement('canvas')
+     const scale=Math.min(1,1920/Math.max(frame.width,frame.height))
+     surface.width=Math.round(frame.width*scale)
+     surface.height=Math.round(frame.height*scale)
+     surface.getContext('2d').drawImage(frame,0,0,surface.width,surface.height)
+     const image=surface.toDataURL('image/jpeg',.94).split(',')[1]
+     const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image}),signal:AbortSignal.timeout(25000)})
+     if(!response.ok)throw Error()
+     const {id}=await response.json()
+     if(!/^[a-f0-9]{32}$/.test(id))throw Error()
+     link=endpoint.href+'?id='+id
+    }catch{
+     if(active()){
+      caption.textContent=label('Couldn’t create the link. Try again or save the image.','链接生成失败，请重试或保存图片。')
+      button.textContent=label('Try again','重试')
+     }
+     return
+    }finally{if(active())button.disabled=false}
+   }
+   if(!active())return
+   field.value=link
+   field.hidden=false
+   button.textContent=label('Share link','分享链接')
+   caption.textContent=label('Link ready for 30 days. Tap to share or copy.','链接有效期为 30 天，可分享或复制。')
+   if(navigator.share){
+    try{await navigator.share({title:document.title,url:link});return}
+    catch(e){if(e.name==='AbortError')return}
+   }
+   if(!active())return
+   try{
+    await navigator.clipboard.writeText(link)
+    if(active())caption.textContent=label('Link copied. Valid for 30 days.','链接已复制，30 天内有效。')
+   }catch{if(active()){field.focus();field.select()}}
+  }
+  button.onclick=share
+ })
+})
+</script>
 </body></html>
