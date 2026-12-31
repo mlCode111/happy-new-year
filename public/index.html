@@ -3,6 +3,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030410"><title>One Sky</title>
 <meta property="og:title" content="One Sky">
+<script>
+if (location.pathname === '/one-sky' || location.pathname.startsWith('/one-sky/')) {
+  const base = document.createElement('base')
+  base.href = '/one-sky/'
+  document.head.appendChild(base)
+}
+</script>
 <link rel="stylesheet" href="sky.css"></head>
 <body>
 <canvas tabindex="0" aria-label="The Little Prince and his fox watch the sky from a rooftop. Tap, hold, or trace a shape to launch a wish. Use Space on a keyboard."></canvas>
@@ -38,5 +45,5 @@
 <button id="switch" hidden>Midnight edition</button>
 <button id="download">Save artwork</button>
 </dialog>
-<script src="sky.js"></script><script src="companions.js"></script><script src="wardrobe.js"></script><script src="neighbors.js"></script><script src="celebrate.js?v=sparks4"></script><script src="interiors.js"></script><script src="gallery.js"></script><script src="catSounds.js"></script><script src="visitor.js"></script><script src="theatre.js"></script><script src="pounce.js"></script><script src="discoveries.js"></script><script src="keepsake.js"></script><script src="play.js?v=sparks4"></script>
+<script src="sky.js"></script><script src="companions.js"></script><script src="wardrobe.js"></script><script src="neighbors.js"></script><script src="celebrate.js?v=sparks4"></script><script src="interiors.js"></script><script src="gallery.js"></script><script src="catSounds.js"></script><script src="visitor.js"></script><script src="theatre.js"></script><script src="pounce.js"></script><script src="discoveries.js"></script><script src="keepsake.js?v=onesky1"></script><script src="play.js?v=onesky1"></script>
 </body></html>
