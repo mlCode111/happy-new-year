@@ -101,7 +101,9 @@ function arrive(e,kind){
 }
 function connection(ok){
  online=ok
- el('status').textContent=ok?'Connected. The latest 512 wishes and the last midnight edition keep positions, colors, drawings, brightness, pairing, random signal IDs and times.':'Offline. New lights are only visible on this screen.'
+ const hint='Tap the sky to make a wish. Tap the fox twice. Tap a rooftop neighbor to say hello. Visit a glowing window, then tap it again for a surprise.'
+ const message=ok?hint:hint+' Sharing is offline.'
+ if(el('status').textContent!==message)el('status').textContent=message
 }
 async function poll(){
  try{
