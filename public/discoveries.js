@@ -146,7 +146,7 @@ const clapOutline=(()=>{
     const len=Math.hypot(X-px,Y-py)
     while(gap<len){
      dots.push([px+(X-px)*gap/len,py+(Y-py)*gap/len])
-     gap+=1.32
+     gap+=2.25+.38*Math.sin(dots.length*2.37)
     }
     gap-=len
     px=X;py=Y
@@ -181,9 +181,9 @@ function clapSparks([cx,cy],side,color,t){
   const fall=Math.max(0,t-1.85)**2
   const X=side*size*((x*cos(angle)-(y-25)*sin(angle)+9*open)*spread+fall*6*sin(phase))
   const Y=size*((25+x*sin(angle)+(y-25)*cos(angle))*spread+fall*(19+7*cos(phase)))
-  const glow=clamp(t*6)*clamp((3.15+.3*sin(phase)-t)/.95)*(.84+.16*cos(phase+t*9))
-  pin(ctx,X,Y,Math.max(1.1,size*1.1),i%6?color:'#fff7de',glow)
-  if(i%7===0)haze(ctx,X,Y,5*size,color,.42*glow)
+  const glow=clamp(t*6)*clamp((3.15+.3*sin(phase)-t)/.95)*(.74+.26*cos(phase+t*(7+2*sin(i))))
+  pin(ctx,X,Y,Math.max(.95,size*(.92+.21*sin(i*4.7))),i%6?color:'#fff7de',glow)
+  if(i%10===0)haze(ctx,X,Y,4*size,color,.3*glow)
  }
  const hit=t-1.05
  if(hit>=0&&hit<.8){
