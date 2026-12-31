@@ -107,7 +107,7 @@ function connection(ok){
 }
 async function poll(){
  try{
-  const res=await fetch('/lights?after='+last,{signal:AbortSignal.timeout(6000)})
+  const res=await fetch('lights?after='+last,{signal:AbortSignal.timeout(6000)})
   if(!res.ok)throw Error()
   const data=await res.json()
   for(const e of data.lights){
@@ -265,7 +265,7 @@ function submit(x,y,p,lines){
  const key=Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('')
  const e={x,y,p,key,color:chosenColor,...encode(lines)}
  arrive(e,'mine')
- fetch('/lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...e,screen:screenID})}).then(r=>{
+ fetch('lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...e,screen:screenID})}).then(r=>{
   if(!r.ok)throw Error()
  }).catch(()=>{connection(false);say('This wish stays on your screen.')})
 }
