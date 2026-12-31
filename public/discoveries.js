@@ -134,17 +134,39 @@ function duet(now){
 // One palm, mirrored at the point of contact. Sample each contour by length.
 const clapOutline=(()=>{
  const dots=[]
- const paths=[
- [[24,42],[22,32],[8,17],[2,8],[0,-4],[0,-30],[1,-33],[4,-34],[6,-31],[7,-11],
- [8,-39],[10,-42],[13,-42],[15,-39],[15,-13],[18,-36],[21,-38],[24,-36],[24,-32],[22,-10],
- [27,-27],[30,-29],[33,-27],[33,-23],[29,-3],[30,4],[40,-6],[44,-7],[47,-4],[46,0],
- [37,13],[31,26],[39,34],[24,42]],
- [[21,32],[31,26]],[[29,4],[23,8],[21,14]],[[6,-3],[12,0],[18,0]]]
- for(const line of paths)for(let j=1;j<line.length;j++){
-  const [x,y]=line[j-1],dx=line[j][0]-x,dy=line[j][1]-y
-  const n=Math.ceil(Math.hypot(dx,dy)/1.35)
-  for(let i=0;i<n;i++)dots.push([x+dx*i/n,y+dy*i/n])
+ // Cubic contours for three soft fingers, a thumb and a rolled cuff.
+ function contour(x,y,curves){
+  let gap=0
+  for(const [a,b,c,d,u,v] of curves){
+   let px=x,py=y
+   for(let j=1;j<=24;j++){
+    const t=j/24,r=1-t
+    const X=r**3*x+3*r*r*t*a+3*r*t*t*c+t**3*u
+    const Y=r**3*y+3*r*r*t*b+3*r*t*t*d+t**3*v
+    const len=Math.hypot(X-px,Y-py)
+    while(gap<len){
+     dots.push([px+(X-px)*gap/len,py+(Y-py)*gap/len])
+     gap+=1.32
+    }
+    gap-=len
+    px=X;py=Y
+   }
+   x=u;y=v
+  }
  }
+ contour(15,27,[
+  [13,21,0,20,0,1],[0,-8,0,-19,0,-27],
+  [0,-38,12,-38,12,-27],[12,-21,11,-10,13,-11],
+  [15,-12,13,-31,15,-37],[17,-46,29,-44,28,-33],
+  [27,-23,23,-11,25,-10],[27,-9,30,-26,34,-29],
+  [40,-34,47,-28,44,-20],[41,-12,35,-2,37,1],
+  [39,4,46,-10,53,-7],[62,-3,56,6,48,12],
+  [43,16,40,23,37,25]])
+ contour(12,27,[
+  [19,28,32,23,38,23],[46,23,48,33,41,36],
+  [36,39,22,43,14,41],[6,40,5,29,12,27]])
+ contour(37,1,[[31,2,26,7,27,13]])
+ contour(9,1,[[12,4,17,4,20,2]])
  return dots
 })()
 function clapSparks([cx,cy],side,color,t){
