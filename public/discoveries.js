@@ -124,21 +124,34 @@ function duet(now){
    if(t>=1.85||reduce){
     const age=reduce?1.1:t-1.85
     if(age>3.5)continue
-    const shell={...e,x,y,p:.65,shape:null,auto:true,tone:a.tone===b.tone&&k?'#c4efff':e.tone}
-    ctx.save();ctx.translate(center[0],center[1])
-    ctx.rotate(sign*.3);ctx.scale(.73,.86)
-    ctx.translate(-center[0]+sign*unit*.075,-center[1])
-    explosion(shell,.76+age)
-    ctx.restore()
-    if(age<2){
-     for(let j=0;j<140;j++){
-      const v=pi*j/139, r=unit*.011*(1-Math.exp(-age*5))
-      const X=center[0]+sign*r*16*sin(v)**3
-      const Y=center[1]-r*(13*cos(v)-5*cos(2*v)-2*cos(3*v)-cos(4*v))
-      pin(ctx,X+1.5*sin(j),Y+1.5*cos(3*j),2.2,e.tone,clamp(2-age))
-      if(j%15===0)gleam(ctx,X,Y,4,e.tone,clamp(2-age))
+    // Each wish unfolds into four petals woven through the other four.
+    const color=a.tone===b.tone&&k?'#c4efff':e.tone
+    const R=Math.min(unit*.24,center[0]*.88,w*.88-center[0]*.88,center[1]*.87)
+    ctx.save()
+    ctx.translate(...center)
+    ctx.globalCompositeOperation='lighter'
+    for(let petal=0;petal<4;petal++){
+     for(let j=0;j<76;j++){
+      const v=j/75,phase=j*45.31+petal*7+k
+      const u=age-.11*petal-.24*v
+      if(u<=0)continue
+      const spread=1-Math.exp(-5*u),fall=Math.max(0,u-1.34)**2
+      const radius=R*(.09+.91*sin(pi*v))*(k?.84:1)*spread
+      const theta=petal*pi/2+k*pi/4+sign*(.94*(v-.5)+.48*(1-spread))+.14*age
+      const X=radius*cos(theta)+sin(phase)*(1+fall*R*.09)
+      const Y=radius*sin(theta)+cos(phase)+fall*R*(.22+.07*cos(phase))
+      const glow=clamp((2.55+.34*sin(phase)-u)/.92)*(.8+.2*cos(phase+9*u))
+      pin(ctx,X,Y,1.7+.7*sin(phase),j%7?color:'#fff7da',glow)
+      if(j%8===0)haze(ctx,X,Y,8,color,.36*glow)
+      if(j===37)gleam(ctx,X,Y,6,color,glow)
      }
     }
+    if(k){
+     const light=clamp(3.2-age)
+     haze(ctx,0,0,R*.44,'#ffbc62',light*.46)
+     gleam(ctx,0,0,R*(.17+.25*Math.exp(-5*age)),'#fff4cf',light)
+    }
+    ctx.restore()
    }
   }
  }
