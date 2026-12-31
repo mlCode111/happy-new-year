@@ -121,78 +121,60 @@ function duet(now){
      else pin(ctx,X+sin(j*43)*j*.055,Y+cos(j*9)*j*.055,4-j*.057,e.tone,1-j/62)
     }
    }
-   if(t>=1.85||reduce){
-    const age=reduce?1.1:t-1.85
-    if(age>3.5)continue
-    const color=a.tone===b.tone&&k?'#c4efff':e.tone
-    clapSparks(center,sign,color,age)
-   }
   }
+  if(t>=1.85||reduce)pairedRose(center,a.tone,b.tone,reduce?1.25:t-1.85)
  }
 }
 
-// One palm, mirrored at the point of contact. Sample each contour by length.
-const clapOutline=(()=>{
+// Spark paths follow the rolled center, cupped petals and two leaves.
+const rosePaths=(()=>{
  const dots=[]
- // Cubic contours for three soft fingers, a thumb and a rolled cuff.
- function contour(x,y,curves){
+ function curve(layer,x,y,...segments){
   let gap=0
-  for(const [a,b,c,d,u,v] of curves){
+  for(const [a,b,c,d,u,v] of segments){
    let px=x,py=y
-   for(let j=1;j<=24;j++){
-    const t=j/24,r=1-t
+   for(let i=1;i<=40;i++){
+    const t=i/40,r=1-t
     const X=r**3*x+3*r*r*t*a+3*r*t*t*c+t**3*u
     const Y=r**3*y+3*r*r*t*b+3*r*t*t*d+t**3*v
     const len=Math.hypot(X-px,Y-py)
     while(gap<len){
-     dots.push([px+(X-px)*gap/len,py+(Y-py)*gap/len])
-     gap+=2.25+.38*Math.sin(dots.length*2.37)
+     dots.push([px+(X-px)*gap/len,py+(Y-py)*gap/len,layer])
+     gap+=1.48+.26*Math.sin(dots.length*4.7)
     }
-    gap-=len
-    px=X;py=Y
+    gap-=len;px=X;py=Y
    }
    x=u;y=v
   }
  }
- contour(15,27,[
-  [13,21,0,20,0,1],[0,-8,0,-19,0,-27],
-  [0,-38,12,-38,12,-27],[12,-21,11,-10,13,-11],
-  [15,-12,13,-31,15,-37],[17,-46,29,-44,28,-33],
-  [27,-23,23,-11,25,-10],[27,-9,30,-26,34,-29],
-  [40,-34,47,-28,44,-20],[41,-12,35,-2,37,1],
-  [39,4,46,-10,53,-7],[62,-3,56,6,48,12],
-  [43,16,40,23,37,25]])
- contour(12,27,[
-  [19,28,32,23,38,23],[46,23,48,33,41,36],
-  [36,39,22,43,14,41],[6,40,5,29,12,27]])
- contour(37,1,[[31,2,26,7,27,13]])
- contour(9,1,[[12,4,17,4,20,2]])
+ curve(0,0,-29,[9,-33,10,-23,-2,-24],[-18,-25,-11,-39,5,-36],[22,-34,20,-18,1,-16])
+ curve(1,-17,-18,[-29,-41,-4,-49,10,-35])
+ curve(2,14,-31,[32,-41,35,-18,20,-6])
+ curve(1,-7,5,[-5,-18,17,-10,31,-27],[42,-1,18,18,0,14])
+ curve(2,0,14,[-22,13,-37,-1,-32,-29],[-22,-15,-5,-22,3,-11])
+ curve(1,-29,-25,[-32,-37,-21,-38,-14,-35])
+ curve(3,0,14,[6,29,-5,40,-2,56])
+ curve(3,1,36,[9,19,20,27,32,18],[25,35,16,37,1,36])
+ curve(3,-1,45,[-6,30,-21,35,-29,27],[-25,40,-16,47,-1,45])
  return dots
 })()
-function clapSparks([cx,cy],side,color,t){
- const size=Math.min(unit/244,cx/78,(w-cx)/78,cy/72)
- const open=1-smooth(clamp((t-.57)/.48))+.62*smooth(clamp((t-1.15)/.54))
- const angle=.22*open,spread=1-Math.exp(-7*t)
- ctx.save()
- ctx.translate(cx,cy)
+function pairedRose([cx,cy],a,b,t){
+ const size=Math.min(unit/182,cx/44,(w-cx)/44,cy/50,(h-cy)/62)
+ const colors=['#ffe7a1',a,a===b?'#ff96aa':b,'#9deacb']
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(.13)
  ctx.globalCompositeOperation='lighter'
- for(let i=0;i<clapOutline.length;i++){
-  const [x,y]=clapOutline[i],phase=i*17.9
-  const fall=Math.max(0,t-1.85)**2
-  const X=side*size*((x*cos(angle)-(y-25)*sin(angle)+9*open)*spread+fall*6*sin(phase))
-  const Y=size*((25+x*sin(angle)+(y-25)*cos(angle))*spread+fall*(19+7*cos(phase)))
-  const glow=clamp(t*6)*clamp((3.15+.3*sin(phase)-t)/.95)*(.74+.26*cos(phase+t*(7+2*sin(i))))
-  pin(ctx,X,Y,Math.max(.95,size*(.92+.21*sin(i*4.7))),i%6?color:'#fff7de',glow)
-  if(i%10===0)haze(ctx,X,Y,4*size,color,.3*glow)
+ for(let i=0;i<rosePaths.length;i++){
+  const [x,y,layer]=rosePaths[i],phase=i*17.9
+  const u=t-layer*.085-.055*(1+sin(phase))
+  if(u<=0)continue
+  const spread=1-Math.exp(-5.4*u),fall=Math.max(0,u-1.42)**2
+  const X=size*(x*spread+fall*5*sin(phase))
+  const Y=size*(y*spread-5*sin(pi*spread)+fall*(14+5*cos(phase)))
+  const glow=clamp(u*7)*clamp((2.95+.33*sin(phase)-u)/1.1)*(.78+.22*cos(phase+8*u))
+  const color=colors[layer]
+  pin(ctx,X,Y,Math.max(1,size*(.74+.2*cos(i))),i%8?color:'#fff5da',glow)
+  if(i%9===0)haze(ctx,X,Y,size*4,color,.34*glow)
  }
- const hit=t-1.05
- if(hit>=0&&hit<.8){
-  const light=(1-hit/.8)**2
-  if(side===1)gleam(ctx,0,-16*size,22*size,'#fff3ae',light)
-  for(let i=0;i<18;i++){
-   const a=.16+i*.146,r=size*(9+hit*(52+31*sin(13*i)))
-   pin(ctx,side*r*sin(a),-16*size-r*cos(a)+hit*hit*18*size,2.3,i%2?color:'#ffe493',light)
-  }
- }
+ if(t<.6)gleam(ctx,0,0,unit*.07,'#fff4cf',1-t/.6)
  ctx.restore()
 }
