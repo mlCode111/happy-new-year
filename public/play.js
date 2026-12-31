@@ -648,6 +648,7 @@ function skyLevel(now){
 let previousFrame=0
 let greetingSparks
 function paintFinalGreeting(t){
+ const zh=skyChinese()
  // Let the opening volley unfold, then launch the shaped shell.
  if(t>6.45)return
  const age=reduce?1.4:t-1.25
@@ -659,14 +660,16 @@ function paintFinalGreeting(t){
   const lines=surpriseShapes()[wishPrints.findIndex(([name])=>name==='Happy New Year')]
   for(const line of lines)for(let i=1;i<line.length;i++){
    const [x,y]=line[i-1],dx=line[i][0]-x,dy=line[i][1]-y
-   const n=Math.ceil(Math.hypot(dx,dy)*4)
+   const n=Math.ceil(Math.hypot(dx,dy)*(zh ? .85 : 4))
    for(let j=0;j<=n;j++){
     const k=j/n
-    greetingSparks.push([x+dx*k+.8,y+dy*k-8,Math.random(),Math.random()])
+    // Chinese paths span a 100 by 100 grid. Center them in 20 spark units.
+    const px=x+dx*k,py=y+dy*k
+    greetingSparks.push([zh?(px-50)/5:px+.8,zh?(py-50)/5:py-8,Math.random(),Math.random()])
    }
   }
  }
- const scale=Math.min(w*.041,h*.023)
+ const scale=zh?Math.min(w*.036,h*.020):Math.min(w*.041,h*.023)
  renderShapeSparks(greetingSparks,age-.76,w*.5,h*shell.y,scale,shell.tone)
 }
 function paint(now){
