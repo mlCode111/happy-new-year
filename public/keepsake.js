@@ -142,7 +142,7 @@ async function openGallery(frozen){
  if(!image.src)image.src='vertical.png'
  try{
   const [data]=await Promise.all([
-   fetch('/midnight',{signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).catch(()=>null),
+   fetch('midnight',{signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).catch(()=>null),
    image.decode(),document.fonts.load('82px Dusk')
   ])
   if(id!==printing||!gallery.open)return
