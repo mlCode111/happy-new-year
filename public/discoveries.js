@@ -124,35 +124,53 @@ function duet(now){
    if(t>=1.85||reduce){
     const age=reduce?1.1:t-1.85
     if(age>3.5)continue
-    // Each wish unfolds into four petals woven through the other four.
     const color=a.tone===b.tone&&k?'#c4efff':e.tone
-    const R=Math.min(unit*.24,center[0]*.88,w*.88-center[0]*.88,center[1]*.87)
-    ctx.save()
-    ctx.translate(...center)
-    ctx.globalCompositeOperation='lighter'
-    for(let petal=0;petal<4;petal++){
-     for(let j=0;j<76;j++){
-      const v=j/75,phase=j*45.31+petal*7+k
-      const u=age-.11*petal-.24*v
-      if(u<=0)continue
-      const spread=1-Math.exp(-5*u),fall=Math.max(0,u-1.34)**2
-      const radius=R*(.09+.91*sin(pi*v))*(k?.84:1)*spread
-      const theta=petal*pi/2+k*pi/4+sign*(.94*(v-.5)+.48*(1-spread))+.14*age
-      const X=radius*cos(theta)+sin(phase)*(1+fall*R*.09)
-      const Y=radius*sin(theta)+cos(phase)+fall*R*(.22+.07*cos(phase))
-      const glow=clamp((2.55+.34*sin(phase)-u)/.92)*(.8+.2*cos(phase+9*u))
-      pin(ctx,X,Y,1.7+.7*sin(phase),j%7?color:'#fff7da',glow)
-      if(j%8===0)haze(ctx,X,Y,8,color,.36*glow)
-      if(j===37)gleam(ctx,X,Y,6,color,glow)
-     }
-    }
-    if(k){
-     const light=clamp(3.2-age)
-     haze(ctx,0,0,R*.44,'#ffbc62',light*.46)
-     gleam(ctx,0,0,R*(.17+.25*Math.exp(-5*age)),'#fff4cf',light)
-    }
-    ctx.restore()
+    clapSparks(center,sign,color,age)
    }
   }
  }
+}
+
+// One palm, mirrored at the point of contact. Sample each contour by length.
+const clapOutline=(()=>{
+ const dots=[]
+ const paths=[
+ [[24,42],[22,32],[8,17],[2,8],[0,-4],[0,-30],[1,-33],[4,-34],[6,-31],[7,-11],
+ [8,-39],[10,-42],[13,-42],[15,-39],[15,-13],[18,-36],[21,-38],[24,-36],[24,-32],[22,-10],
+ [27,-27],[30,-29],[33,-27],[33,-23],[29,-3],[30,4],[40,-6],[44,-7],[47,-4],[46,0],
+ [37,13],[31,26],[39,34],[24,42]],
+ [[21,32],[31,26]],[[29,4],[23,8],[21,14]],[[6,-3],[12,0],[18,0]]]
+ for(const line of paths)for(let j=1;j<line.length;j++){
+  const [x,y]=line[j-1],dx=line[j][0]-x,dy=line[j][1]-y
+  const n=Math.ceil(Math.hypot(dx,dy)/1.35)
+  for(let i=0;i<n;i++)dots.push([x+dx*i/n,y+dy*i/n])
+ }
+ return dots
+})()
+function clapSparks([cx,cy],side,color,t){
+ const size=Math.min(unit/244,cx/78,(w-cx)/78,cy/72)
+ const open=1-smooth(clamp((t-.57)/.48))+.62*smooth(clamp((t-1.15)/.54))
+ const angle=.22*open,spread=1-Math.exp(-7*t)
+ ctx.save()
+ ctx.translate(cx,cy)
+ ctx.globalCompositeOperation='lighter'
+ for(let i=0;i<clapOutline.length;i++){
+  const [x,y]=clapOutline[i],phase=i*17.9
+  const fall=Math.max(0,t-1.85)**2
+  const X=side*size*((x*cos(angle)-(y-25)*sin(angle)+9*open)*spread+fall*6*sin(phase))
+  const Y=size*((25+x*sin(angle)+(y-25)*cos(angle))*spread+fall*(19+7*cos(phase)))
+  const glow=clamp(t*6)*clamp((3.15+.3*sin(phase)-t)/.95)*(.84+.16*cos(phase+t*9))
+  pin(ctx,X,Y,Math.max(1.1,size*1.1),i%6?color:'#fff7de',glow)
+  if(i%7===0)haze(ctx,X,Y,5*size,color,.42*glow)
+ }
+ const hit=t-1.05
+ if(hit>=0&&hit<.8){
+  const light=(1-hit/.8)**2
+  if(side===1)gleam(ctx,0,-16*size,22*size,'#fff3ae',light)
+  for(let i=0;i<18;i++){
+   const a=.16+i*.146,r=size*(9+hit*(52+31*sin(13*i)))
+   pin(ctx,side*r*sin(a),-16*size-r*cos(a)+hit*hit*18*size,2.3,i%2?color:'#ffe493',light)
+  }
+ }
+ ctx.restore()
 }
