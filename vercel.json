@@ -2,6 +2,14 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/photo",
+      "destination": "/api/photo"
+    },
+    {
+      "source": "/one-sky/photo",
+      "destination": "/api/photo"
+    },
+    {
       "source": "/lights",
       "destination": "/api/lights"
     },
