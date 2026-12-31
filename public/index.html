@@ -27,6 +27,13 @@ if (location.pathname === '/one-sky' || location.pathname.startsWith('/one-sky/'
   base.href = '/one-sky/'
   document.head.appendChild(base)
 }
+// Resolve the preload after setting the base, including on a proxied path.
+const openingImage = document.createElement('link')
+openingImage.rel = 'preload'
+openingImage.as = 'image'
+openingImage.href = innerWidth / innerHeight > 1.06 ? 'horizontal.png' : 'vertical.png'
+openingImage.fetchPriority = 'high'
+document.head.appendChild(openingImage)
 </script>
 <link rel="stylesheet" href="sky.css"></head>
 <body>
@@ -63,5 +70,5 @@ if (location.pathname === '/one-sky' || location.pathname.startsWith('/one-sky/'
 <button id="switch" hidden>Midnight edition</button>
 <button id="download">Save artwork</button>
 </dialog>
-<script src="sky.js"></script><script src="companions.js"></script><script src="wardrobe.js"></script><script src="neighbors.js"></script><script src="celebrate.js?v=sparks4"></script><script src="interiors.js"></script><script src="gallery.js"></script><script src="catSounds.js"></script><script src="visitor.js"></script><script src="theatre.js"></script><script src="pounce.js"></script><script src="discoveries.js"></script><script src="keepsake.js?v=onesky1"></script><script src="play.js?v=onesky1"></script>
+<script src="sky.js?v=early1"></script><script src="companions.js?v=early1"></script><script src="wardrobe.js"></script><script src="neighbors.js"></script><script src="celebrate.js?v=sparks4"></script><script src="interiors.js"></script><script src="gallery.js"></script><script src="catSounds.js"></script><script src="visitor.js"></script><script src="theatre.js"></script><script src="pounce.js"></script><script src="discoveries.js"></script><script src="keepsake.js?v=onesky1"></script><script src="play.js?v=early1"></script>
 </body></html>

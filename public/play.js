@@ -474,7 +474,7 @@ function trackRoom(now){
 
 function allowsStroke(x,y){
  if(drawing)return true
- if(!ground||x<0||x>w||y<0||y>=place([0,wide?.46:.45])[1])return false
+ if(!stage||x<0||x>w||y<0||y>=place([0,wide?.46:.45])[1])return false
  for(const [id,p] of speakers){
   if(id>=37)continue
   const dy=Math.max(0,p.y-p.height-y,y-p.y)
@@ -679,9 +679,9 @@ function paint(now){
  // Once a painting covers the sky, spend the frame on its animation.
  if(story&&(reduce||now-story.birth>=.64)){tinyStory(now);return}
  world(now,events,progress,focus)
- windowSignals(time)
+ if(ground)windowSignals(time)
  trackingRoof=true
- audience(now)
+ if(ground)audience(now)
  trackingRoof=false
  speakers.set(0,{x:stage.x+princeStep*stage.size,y:stage.y,height:137*stage.size,radius:Math.max(15,26*stage.size)})
  companions(time)
@@ -716,7 +716,7 @@ function paint(now){
 }
 let lastFrame=-100
 function frame(t){
- if(ground&&t-lastFrame>30){speakers.clear();paint(t/1000);if(typeof rememberBloom==="function")rememberBloom(t/1000);if(story)trackRoom(t/1000);followGreeting();lastFrame=t}
+ if(stage&&t-lastFrame>30){speakers.clear();paint(t/1000);if(typeof rememberBloom==="function")rememberBloom(t/1000);if(story)trackRoom(t/1000);followGreeting();lastFrame=t}
  requestAnimationFrame(frame)
 }
 el('save').onclick=()=>{

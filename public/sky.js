@@ -39,14 +39,17 @@ function layer(width,height){
 let skyShade
 function build(){
  const image=portraits[Number(innerWidth/innerHeight>1.06)]
+ image.fetchPriority='high'
  if(!image.src)image.src=(image===portraits[0]?'vertical':'horizontal')+'.png'
  // A mobile resize can arrive after the PNG header but before its pixels.
- if(!image.complete||!image.naturalWidth){image.onload=build;return}
+ const readyToPaint=image.complete&&image.naturalWidth>0
+ if(!readyToPaint)image.onload=build
  w=innerWidth;h=innerHeight;unit=Math.min(w,h)
  d=Math.min(devicePixelRatio||1,2,2000/Math.max(w,h))
  canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d)
  wide=w/h>1.06
- const img=portraits[+wide]
+ // Use the artwork's native dimensions for layout before the PNG arrives.
+ const img=readyToPaint?image:{naturalWidth:wide?1671:941,naturalHeight:wide?941:1672}
  // Keep all three occupied windows in frame even on a very tall phone.
  const W=Math.max(w,Math.min(w*1.14,h*(wide?1.22:.502))),H=Math.max(h,w/(wide?2: .79))
  const left=(w-W)/2,top=(h-H)*.71
@@ -69,13 +72,17 @@ function build(){
  ]).map(locate)
  roomLayout=fitRooms(img,left,top,W,H)
  windows=roomLayout.map(([x,y,a,b])=>[x+a/2,y+b/2])
- ground=layer(canvas.width,canvas.height);ground.scale(d,d)
- if(img.naturalWidth)ground.drawImage(img,left,top,W,H)
+ ground=null
+ if(readyToPaint){
+  ground=layer(canvas.width,canvas.height);ground.scale(d,d)
+  ground.drawImage(img,left,top,W,H)
+ }
  setStage(img,W,H,left,top)
- painted=layer(canvas.width,canvas.height)
  seed=3781;stars=[];particles=[]
  for(let i=0;i<Math.min(380,w*h/3100);i++)stars.push([random()*w,random()*h*.77,random()*tau,random()])
  for(let i=0;i<1300;i++)particles.push([random(),random(),random(),random()*tau])
+ if(!readyToPaint)return
+ painted=layer(canvas.width,canvas.height)
  // Generate a multiscale ink grain field. The reveal follows both the
  // contours of a touch and the pigment density of the painting.
  const ratio=330/Math.max(w,h)
@@ -205,7 +212,7 @@ function shootingStar(t){
 function world(time,lights,amount,focus){
  const t=reduce?0:time,L=amount*focus
  ctx.fillStyle='#020309';ctx.fillRect(0,0,w,h)
- illuminate(time,lights,L)
+ if(ground)illuminate(time,lights,L)
  ctx.save();ctx.globalCompositeOperation='lighter'
  for(const [x,y,phase,r] of stars){
   // Thin the field without changing the seeded sky or the city reveal.

@@ -4,7 +4,7 @@ let stage
 function setStage(image,W,H,left,top){
  const sx=W/image.naturalWidth,sy=H/image.naturalHeight
  const [x,y]=wide?[441,733]:[207,1212]
- coverFigure(ground,image,left,top,sx,sy,wide)
+ if(ground)coverFigure(ground,image,left,top,sx,sy,wide)
  const size=.74*Math.min(sx*1.08,Math.max(sx*.97,sy))
  stage={x:left+sx*x,y:top+sy*y,size}
  rooftop=[stage.x+size*23,stage.y-size*109]
