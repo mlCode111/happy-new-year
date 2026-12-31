@@ -35,10 +35,17 @@ openingImage.href = innerWidth / innerHeight > 1.06 ? 'horizontal.webp' : 'verti
 openingImage.fetchPriority = 'high'
 document.head.appendChild(openingImage)
 </script>
-<link rel="stylesheet" href="sky.css"></head>
+<link rel="stylesheet" href="sky.css"><style>
+#language{position:absolute;left:calc(2vw + 46px);font:15px Georgia,"Songti SC",serif}
+:lang(zh) :is(h1,h2,dialog p,em,#hint,#scene,#poem,footer button,dialog button){font-family:"Songti SC","Noto Serif CJK SC",STSong,serif;font-style:normal;letter-spacing:.06em;line-height:1.6}
+html:lang(zh) h1{font-size:clamp(32px,9vw,62px)}
+html:lang(zh) :is(#status,.kicker){letter-spacing:.06em;line-height:1.85}
+html:lang(zh) #hint{font-size:clamp(15px,4vw,20px)}
+</style></head>
 <body>
 <canvas tabindex="0" aria-label="The Little Prince and his fox watch the sky from a rooftop. Tap, hold, or trace a shape to launch a wish. Use Space on a keyboard."></canvas>
 <header>
+<button id="language" lang="zh-Hans">中文</button>
 <button id="about" aria-label="About this sky"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7v1"/></svg></button>
 <button id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10Z"/><path class="off" d="m16 10 5 5m-5 0 5-5"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button>
 </header>
@@ -68,5 +75,128 @@ document.head.appendChild(openingImage)
 <small id="caption" aria-live="polite"></small>
 <button id="download">Save artwork</button>
 </dialog>
-<script defer src="sky.js?v=webp1"></script><script defer src="companions.js?v=early1"></script><script defer src="wardrobe.js"></script><script defer src="neighbors.js"></script><script defer src="celebrate.js?v=reset1"></script><script defer src="interiors.js"></script><script defer src="gallery.js"></script><script defer src="catSounds.js"></script><script defer src="visitor.js"></script><script defer src="theatre.js"></script><script defer src="pounce.js"></script><script defer src="discoveries.js"></script><script defer src="play.js?v=reset1"></script>
+<script>
+const chineseCopy={
+ "Make a wish": "许个愿",
+ "Pat the cat": "摸摸猫",
+ "Back to the sky": "回到星空",
+ "Tap a star, or draw in the sky.": "轻点星星，或在夜空中作画。",
+ "Start over": "重新开始",
+ "Draw": "绘制",
+ "Save": "保存",
+ "Back": "返回",
+ "Clear": "清空",
+ "Surprise": "惊喜",
+ "Launch": "绽放",
+ "×": "×",
+ "New Year’s Eve": "跨年夜",
+ "One Sky": "同一片星空",
+ "Eight o’clock": "八点",
+ "My little fox and I climb high,": "我和小狐狸爬上屋顶，",
+ "To watch the rooftops meet the sky.": "看远处的屋檐，轻轻吻着天际。",
+ "Nine o’clock": "九点",
+ "A little music drifts downstairs,": "一缕琴声沿楼梯飘下，",
+ "A dancer turns on dreams and airs.": "她旋身起舞，梦也开花。",
+ "Ten o’clock": "十点",
+ "A mother lifts her child to see": "妈妈高高举起孩子，指给他看，",
+ "The stars that once were home to me.": "那一片星光，曾是我的家园。",
+ "Eleven o’clock": "十一点",
+ "One by one, the rooftops fill,": "屋顶上，人影渐渐相依，",
+ "And distant hearts share the evening still.": "远方的心，也在此刻靠近。",
+ "Midnight": "午夜",
+ "The bells ring out, a kiss in bloom,": "钟声响起，一个吻悄然绽放，",
+ "A thousand wishes light the gloom.": "千万个心愿，点亮夜的苍茫。",
+ "And in that glow, it dawns on me,": "借着那一瞬的光，我才看清，",
+ "How many share this sky with me.": "原来有那么多人，和我一起数星星。",
+ "How wondrous that we all are here,": "多奇妙，此刻你我都在，",
+ "Beneath one sky, both far and near.": "无论远近，同在一片星空下。",
+ "And so begins a new year.": "新的一年，就这样开始了。",
+ "Our shared sky": "我们的星空",
+ "Save artwork": "保存画作",
+ "The Little Prince and his fox watch the sky from a rooftop. Tap, hold, or trace a shape to launch a wish. Use Space on a keyboard.": "小王子和狐狸在屋顶仰望星空。轻点、长按或画出形状来放烟花，也可以按空格键。",
+ "About this sky": "关于这片星空",
+ "Sound": "声音",
+ "Firework color": "烟花颜色",
+ "Close": "关闭",
+ "Close preview": "关闭预览",
+ "A portrait of our wishes above the city": "心愿在城市上空绽放",
+ "Whale of stars": "星鲸",
+ "First snow": "初雪",
+ "Hummingbird": "蜂鸟",
+ "Happy New Year": "新年快乐",
+ "Heartbeat": "心跳",
+ "First step": "第一步",
+ "Plum blossom": "梅花",
+ "Crystal cube": "水晶方块",
+ "Big Dipper": "北斗七星",
+ "Butterfly": "蝴蝶",
+ "Ice lantern": "冰灯",
+ "A heart takes flight": "飞翔的心",
+ "Smiley face": "笑脸",
+ "Moon lotus": "月下莲花",
+ "Orion": "猎户座",
+ "Infinity": "无穷",
+ "Christmas tree": "圣诞树",
+ "Diamond dawn": "晨光之钻",
+ "Cassiopeia": "仙后座",
+ "Three orbits": "三重星轨",
+ "Amber": "琥珀黄",
+ "Ice": "冰蓝",
+ "Coral": "珊瑚红",
+ "Champagne": "香槟金",
+ "Jade": "翡翠绿",
+ "Lilac": "丁香紫",
+ "Cat sounds": "猫咪的声音",
+ "Previous shape": "上一个图案",
+ "Next shape": "下一个图案",
+ "Draw your firework": "画出你的烟花",
+ "Preview": "预览",
+ "Save this moment to your device?": "把这一刻保存到设备上吗？",
+ "This wish stays on your screen.": "暂时离线，心愿只在这里绽放。",
+ "A dance for one": "独舞",
+ "Midnight Kiss": "午夜之吻",
+ "A little closer to the stars": "离星星更近一点",
+ "A visitor at the sill": "窗台上的小访客"
+}
+const languageButton=document.getElementById('language')
+const queryLang=new URL(location.href).searchParams.get('lang')
+let preferredLang
+try{preferredLang=localStorage.getItem('oneSkyLang')}catch{}
+const originals=[]
+const skyCopyWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
+while(skyCopyWalker.nextNode()){
+ const node=skyCopyWalker.currentNode
+ if(chineseCopy[node.data] && node.parentElement.id!=='hint')originals.push([node,node.data])
+}
+const openingHint=document.getElementById('hint').textContent
+function setSkyLanguage(code){
+ const zh=/^zh/i.test(code)
+ document.documentElement.lang=zh?'zh-Hans':'en'
+ document.title=zh?'同一片星空':'One Sky'
+ languageButton.textContent=zh?'EN':'中文'
+ languageButton.lang=zh?'en':'zh-Hans'
+ languageButton.setAttribute('aria-label',zh?'Switch to English':'切换到中文')
+ for(const [node,en] of originals)node.data=zh?chineseCopy[en]:en
+ for(const attr of ['aria-label','alt']){
+  for(const node of document.querySelectorAll('['+attr+']')){
+   const en=node.dataset.englishLabel||node.getAttribute(attr)
+   if(!chineseCopy[en])continue
+   node.dataset.englishLabel=en
+   node.setAttribute(attr,zh?chineseCopy[en]:en)
+  }
+ }
+ if(window.refreshSkyText)window.refreshSkyText()
+ else document.getElementById('hint').textContent=zh?chineseCopy[openingHint]:openingHint
+}
+setSkyLanguage(queryLang||preferredLang||navigator.language)
+languageButton.onclick=()=>{
+ const code=document.documentElement.lang==='en'?'zh':'en'
+ setSkyLanguage(code)
+ try{localStorage.setItem('oneSkyLang',code)}catch{}
+ const url=new URL(location.href)
+ url.searchParams.set('lang',code)
+ history.replaceState(null,'',url)
+}
+</script>
+<script defer src="sky.js?v=webp1"></script><script defer src="companions.js?v=early1"></script><script defer src="wardrobe.js"></script><script defer src="neighbors.js"></script><script defer src="celebrate.js?v=reset1"></script><script defer src="interiors.js"></script><script defer src="gallery.js"></script><script defer src="catSounds.js"></script><script defer src="visitor.js"></script><script defer src="theatre.js"></script><script defer src="pounce.js"></script><script defer src="discoveries.js"></script><script defer src="play.js?v=lang1"></script>
 </body></html>
