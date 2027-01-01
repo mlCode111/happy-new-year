@@ -132,10 +132,10 @@ html:lang(zh) dialog p:last-of-type em{white-space:pre-line}
   clockFace.setAttribute('aria-label',value)
  }
  function tick(){
-  const now=new Date(),holiday=now.getMonth()===0&&now.getDate()===1
-  const s=holiday?0:Math.ceil((new Date(now.getFullYear()+1,0,1)-now)/1000)
-  clockFace.hidden=holiday
-  if(holiday)return
+  const now=new Date()
+  clockFace.hidden=now.getMonth()!==11||now.getDate()!==31
+  if(clockFace.hidden)return
+  const s=Math.ceil((new Date(now.getFullYear()+1,0,1)-now)/1000)
   clockFace.classList.toggle('lastSeconds',s<=10)
   draw(s<=10?String(s):[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(pad).join(':'))
  }
