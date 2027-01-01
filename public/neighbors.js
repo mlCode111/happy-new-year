@@ -1,4 +1,4 @@
-const threshold=10
+const threshold=6
 let finaleAt=null, nextShell=0, show=[],serial=0
 // Each path follows a roof edge in the portrait or landscape painting.
 // The last number is an adult's height at that depth in the scene.
